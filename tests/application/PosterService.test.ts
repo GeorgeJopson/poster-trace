@@ -16,11 +16,6 @@ const fixture = setUpServices();
 let campaignId: CampaignId;
 let designId: PosterDesignId;
 
-async function addCampaignWithDesign() {
-  const campaignId = await fixture.addCampaign();
-  return { campaignId, designId: await fixture.addDesign(campaignId) };
-}
-
 /** Every stored poster of alice's campaigns, sorted by id. */
 async function storedPosters() {
   const stored = [];
@@ -42,7 +37,10 @@ function sortedIds(generated: { id: string }[]) {
 }
 
 beforeEach(async () => {
-  ({ campaignId, designId } = await addCampaignWithDesign());
+  ({
+    campaignId,
+    designIds: [designId],
+  } = await fixture.addCampaignWithDesigns(1));
 });
 
 describe("generatePosters", () => {
@@ -127,9 +125,11 @@ describe("generatePosters", () => {
   });
 
   it("throws NotFoundError for a design of a different campaign", async () => {
-    const other = await addCampaignWithDesign();
+    const {
+      designIds: [otherDesignId],
+    } = await fixture.addCampaignWithDesigns(1);
     await expect(
-      fixture.posterService.generatePosters(campaignId, other.designId, 1),
+      fixture.posterService.generatePosters(campaignId, otherDesignId, 1),
     ).rejects.toThrow(NotFoundError);
     expect(await storedPosters()).toEqual([]);
   });

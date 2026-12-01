@@ -11,7 +11,7 @@ export async function clearDatabase() {
   await seeding.clearDatabase(db);
 }
 
-export async function insertUser(id: string) {
+export async function insertUser(id: UserId) {
   await seeding.insertUser(db, id);
 }
 

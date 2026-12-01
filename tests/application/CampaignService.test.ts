@@ -3,25 +3,13 @@ import { describe, expect, it } from "vitest";
 import { NotAuthenticatedError } from "@application/errors/NotAuthenticatedError";
 import { ScanTargetCopyError } from "@application/errors/ScanTargetCopyError";
 import { CampaignId } from "@domain/campaign/CampaignId";
-import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
 
-import { makePdf } from "../support/pdfs";
-import { CAMPAIGN_FIELDS, QR_PLACEMENT, setUpServices } from "./serviceFixture";
+import { CAMPAIGN_FIELDS, QR_PLACEMENT } from "../support/campaignDefaults";
+import { setUpServices } from "./serviceFixture";
 
 const fixture = setUpServices();
-
-/** Adds a design with `count` posters to the campaign, returning their ids. */
-async function addPosters(campaignId: CampaignId, count: number) {
-  const designId = await fixture.addDesign(campaignId);
-  const generated = await fixture.posterService.generatePosters(
-    campaignId,
-    designId,
-    count,
-  );
-  return generated.map(({ id }) => PosterId.from(id));
-}
 
 describe("createCampaign", () => {
   it("creates a campaign for the signed-in user", async () => {
@@ -121,10 +109,7 @@ describe("updateCampaign", () => {
 
   it("keeps the campaign's designs and their images", async () => {
     const id = await fixture.addCampaign();
-    await fixture.addDesign(id, {
-      image: new Blob([await makePdf(1)], { type: "application/pdf" }),
-      qrPlacement: QR_PLACEMENT,
-    });
+    await fixture.addDesign(id);
 
     await fixture.campaignService.updateCampaign(id, CAMPAIGN_FIELDS);
 
@@ -166,9 +151,20 @@ describe("updateCampaign", () => {
   });
 
   it("copies a changed target to every poster of the campaign, for the scan redirect", async () => {
-    const id = await fixture.addCampaign();
-    const ids = [...(await addPosters(id, 2)), ...(await addPosters(id, 1))];
-    const [otherId] = await addPosters(await fixture.addCampaign(), 1);
+    const {
+      campaignId: id,
+      designIds: [first, second],
+    } = await fixture.addCampaignWithDesigns(2);
+    const ids = [
+      ...(await fixture.addPosters(id, first, 2)),
+      ...(await fixture.addPosters(id, second, 1)),
+    ];
+    const other = await fixture.addCampaignWithDesigns(1);
+    const [otherId] = await fixture.addPosters(
+      other.campaignId,
+      other.designIds[0],
+      1,
+    );
 
     await fixture.campaignService.updateCampaign(id, {
       ...CAMPAIGN_FIELDS,
@@ -186,8 +182,11 @@ describe("updateCampaign", () => {
   });
 
   it("repairs a copy a failure left behind when the campaign is saved again", async () => {
-    const id = await fixture.addCampaign();
-    const [posterId] = await addPosters(id, 1);
+    const {
+      campaignId: id,
+      designIds: [designId],
+    } = await fixture.addCampaignWithDesigns(1);
+    const [posterId] = await fixture.addPosters(id, designId, 1);
     const changed = { ...CAMPAIGN_FIELDS, target: "https://example.com/new" };
     fixture.scanTargets.fail = true;
     await expect(
@@ -203,8 +202,11 @@ describe("updateCampaign", () => {
   });
 
   it("throws ScanTargetCopyError if the copy fails, having saved the campaign", async () => {
-    const id = await fixture.addCampaign();
-    await addPosters(id, 1);
+    const {
+      campaignId: id,
+      designIds: [designId],
+    } = await fixture.addCampaignWithDesigns(1);
+    await fixture.addPosters(id, designId, 1);
     fixture.scanTargets.fail = true;
 
     await expect(

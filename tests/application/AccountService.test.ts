@@ -8,12 +8,6 @@ import { setUpServices } from "./serviceFixture";
 
 const fixture = setUpServices();
 
-/** Gives the signed-in user a campaign with `count` designs. */
-async function addDesigns(count: number) {
-  const campaignId = await fixture.addCampaign();
-  for (let i = 0; i < count; i++) await fixture.addDesign(campaignId);
-}
-
 describe("getCurrentUser", () => {
   it("returns the signed-in user's name and email", async () => {
     expect(await fixture.accountService.getCurrentUser()).toEqual({
@@ -40,7 +34,7 @@ describe("requireCurrentUserId", () => {
 
 describe("deleteAccount", () => {
   it("deletes the account and leaves its images for the clean-up job", async () => {
-    await addDesigns(2);
+    await fixture.addCampaignWithDesigns(2);
 
     await fixture.accountService.deleteAccount();
 
@@ -53,7 +47,7 @@ describe("deleteAccount", () => {
   });
 
   it("keeps the account if the delete is refused", async () => {
-    await addDesigns(2);
+    await fixture.addCampaignWithDesigns(2);
     fixture.accountGateway.refusal =
       "Session expired. Re-authenticate to perform this action.";
 

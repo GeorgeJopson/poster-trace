@@ -1,18 +1,14 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
 import { AlreadyRegisteredError } from "@domain/poster/AlreadyRegisteredError";
-import { Poster } from "@domain/poster/Poster";
 import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
-import { UserId } from "@domain/user/UserId";
 import { registration } from "@infrastructure/db/schema";
 
-import { insertDesign } from "../support/seeding";
 import { setUpServices } from "./serviceFixture";
 
-const now = new Date("2026-11-09T12:00:00Z");
 const location: RegistrationLocationInput = {
   latitude: 51.5,
   longitude: -0.12,
@@ -20,15 +16,14 @@ const location: RegistrationLocationInput = {
 
 const fixture = setUpServices();
 
-beforeEach(() => {
-  fixture.now = now;
-});
-
-async function storedPoster() {
-  const designId = await insertDesign(fixture.db, UserId.from("alice"));
-  const [poster] = Poster.generate(designId, 1);
-  await fixture.posters.save([poster]);
-  return poster;
+/** Generates one unregistered poster, returning its id. */
+async function addPoster() {
+  const {
+    campaignId,
+    designIds: [designId],
+  } = await fixture.addCampaignWithDesigns(1);
+  const [posterId] = await fixture.addPosters(campaignId, designId, 1);
+  return posterId;
 }
 
 /** The poster's stored registration as plain values, or null. */
@@ -48,43 +43,43 @@ async function storedRegistration(posterId: PosterId) {
 
 describe("register", () => {
   it("stores the poster name, location and the server's time", async () => {
-    const poster = await storedPoster();
+    const posterId = await addPoster();
 
     await fixture.registrationService.register(
-      poster.id,
+      posterId,
       "Gentle Swamp",
       location,
     );
 
-    expect(await storedRegistration(poster.id)).toEqual({
+    expect(await storedRegistration(posterId)).toEqual({
       posterName: "Gentle Swamp",
-      registeredAt: now,
+      registeredAt: fixture.now,
       location,
     });
   });
 
   it("stores a registration without a location", async () => {
-    const poster = await storedPoster();
+    const posterId = await addPoster();
 
-    await fixture.registrationService.register(poster.id, "Gentle Swamp", null);
+    await fixture.registrationService.register(posterId, "Gentle Swamp", null);
 
-    expect(await storedRegistration(poster.id)).toMatchObject({
+    expect(await storedRegistration(posterId)).toMatchObject({
       location: null,
     });
   });
 
   it("rejects a second registration and keeps the first", async () => {
-    const poster = await storedPoster();
+    const posterId = await addPoster();
     await fixture.registrationService.register(
-      poster.id,
+      posterId,
       "Gentle Swamp",
       location,
     );
 
     await expect(
-      fixture.registrationService.register(poster.id, "Quiet Harbour", null),
+      fixture.registrationService.register(posterId, "Quiet Harbour", null),
     ).rejects.toThrow(AlreadyRegisteredError);
-    expect(await storedRegistration(poster.id)).toMatchObject({
+    expect(await storedRegistration(posterId)).toMatchObject({
       posterName: "Gentle Swamp",
       location,
     });
@@ -104,15 +99,15 @@ describe("register", () => {
 
 describe("register's checks", () => {
   it("trims the poster name", async () => {
-    const poster = await storedPoster();
+    const posterId = await addPoster();
 
     await fixture.registrationService.register(
-      poster.id,
+      posterId,
       "  Gentle Swamp \n",
       null,
     );
 
-    expect(await storedRegistration(poster.id)).toMatchObject({
+    expect(await storedRegistration(posterId)).toMatchObject({
       posterName: "Gentle Swamp",
     });
   });
@@ -121,33 +116,33 @@ describe("register's checks", () => {
     ["a blank poster name", "   ", null],
     ["an invalid location", "Gentle Swamp", { ...location, latitude: 91 }],
   ])("rejects %s and stores nothing", async (_case, posterName, invalid) => {
-    const poster = await storedPoster();
+    const posterId = await addPoster();
 
     await expect(
-      fixture.registrationService.register(poster.id, posterName, invalid),
+      fixture.registrationService.register(posterId, posterName, invalid),
     ).rejects.toThrow(ValidationError);
-    expect(await storedRegistration(poster.id)).toBeNull();
+    expect(await storedRegistration(posterId)).toBeNull();
   });
 });
 
 describe("checkPoster", () => {
   it("says a stored poster nobody has registered is unregistered", async () => {
-    const poster = await storedPoster();
+    const posterId = await addPoster();
 
-    expect(await fixture.registrationService.checkPoster(poster.id)).toBe(
+    expect(await fixture.registrationService.checkPoster(posterId)).toBe(
       "unregistered",
     );
   });
 
   it("says a poster someone has registered is registered", async () => {
-    const poster = await storedPoster();
+    const posterId = await addPoster();
     await fixture.registrationService.register(
-      poster.id,
+      posterId,
       "Gentle Swamp",
       location,
     );
 
-    expect(await fixture.registrationService.checkPoster(poster.id)).toBe(
+    expect(await fixture.registrationService.checkPoster(posterId)).toBe(
       "registered",
     );
   });

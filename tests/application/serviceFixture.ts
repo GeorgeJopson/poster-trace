@@ -1,9 +1,6 @@
 import { beforeEach } from "vitest";
 
-import type {
-  CampaignFieldsInput,
-  CreatePosterDesignInput,
-} from "@application/dto/inputs";
+import type { CreatePosterDesignInput } from "@application/dto/inputs";
 import { AccountService } from "@application/services/AccountService";
 import { AnalyticsService } from "@application/services/AnalyticsService";
 import { CampaignService } from "@application/services/CampaignService";
@@ -12,6 +9,8 @@ import { PosterService } from "@application/services/PosterService";
 import { RegistrationService } from "@application/services/RegistrationService";
 import { CampaignId } from "@domain/campaign/CampaignId";
 import { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
+import { PosterId } from "@domain/poster/PosterId";
+import { UserId } from "@domain/user/UserId";
 import type { Db } from "@infrastructure/db/client";
 import { DrizzleCampaignPosterLookup } from "@infrastructure/repositories/DrizzleCampaignPosterLookup";
 import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleCampaignRepository";
@@ -19,8 +18,9 @@ import { DrizzlePosterAnalyticsLookup } from "@infrastructure/repositories/Drizz
 import { DrizzlePosterRepository } from "@infrastructure/repositories/DrizzlePosterRepository";
 import { DrizzleUserRepository } from "@infrastructure/repositories/DrizzleUserRepository";
 
+import { CAMPAIGN_FIELDS, QR_PLACEMENT } from "../support/campaignDefaults";
 import { FakeBlobStore } from "../support/FakeBlobStore";
-import { makePdf } from "../support/pdfs";
+import { designUpload, makePdf } from "../support/pdfs";
 import { setUpTestDb } from "../support/pglite";
 import { deleteUser, insertUser } from "../support/seeding";
 import { FakeAccountGateway } from "./fakes/FakeAccountGateway";
@@ -28,15 +28,6 @@ import { FakeSessionProvider } from "./fakes/FakeSessionProvider";
 import { InMemoryScanTargetCopy } from "./fakes/InMemoryScanTargetCopy";
 
 export const BASE_URL = "https://www.postertrace.app";
-
-/** The fields `addCampaign` creates a campaign with unless told otherwise. */
-export const CAMPAIGN_FIELDS: CampaignFieldsInput = {
-  name: "Campaign",
-  target: "https://example.com/",
-};
-
-/** Where `addDesign` places the QR code unless told otherwise. */
-export const QR_PLACEMENT = { x: 10, y: 20, size: 15, rotation: 45 };
 
 /**
  * Every service, built on the real Drizzle repositories and lookups (on
@@ -70,10 +61,10 @@ export class ServiceFixture {
   }
 
   /** Stores the users and builds everything again, on the emptied database. */
-  async reset() {
+  async rebuild() {
     const { db } = this;
-    await insertUser(db, "alice", "Alice");
-    await insertUser(db, "bob", "Bob");
+    await insertUser(db, UserId.from("alice"), "Alice");
+    await insertUser(db, UserId.from("bob"), "Bob");
     const clock = () => this.now;
     this.now = new Date("2026-11-09T12:00:00.000Z");
 
@@ -121,7 +112,7 @@ export class ServiceFixture {
     this.registrationService = new RegistrationService(this.posters, clock);
   }
 
-  /** Creates a campaign for the signed-in user, returning its id. */
+  /** Creates a campaign for the signed-in user, with `CAMPAIGN_FIELDS` unless told otherwise, returning its id. */
   async addCampaign(fields = CAMPAIGN_FIELDS): Promise<CampaignId> {
     const { id } = await this.campaignService.createCampaign(fields);
     return CampaignId.from(id);
@@ -137,12 +128,38 @@ export class ServiceFixture {
     input: Partial<CreatePosterDesignInput> = {},
   ): Promise<PosterDesignId> {
     await this.posterDesignService.createPosterDesign(campaignId, {
-      image: new Blob([await makePdf()], { type: "application/pdf" }),
+      image: designUpload(await makePdf()),
       qrPlacement: QR_PLACEMENT,
       ...input,
     });
     const campaign = await this.campaignService.getMyCampaign(campaignId);
     return PosterDesignId.from(campaign!.posterDesigns.at(-1)!.id);
+  }
+
+  /** Creates a campaign for the signed-in user with `designCount` designs. */
+  async addCampaignWithDesigns(
+    designCount: number,
+  ): Promise<{ campaignId: CampaignId; designIds: PosterDesignId[] }> {
+    const campaignId = await this.addCampaign();
+    const designIds = [];
+    for (let i = 0; i < designCount; i++) {
+      designIds.push(await this.addDesign(campaignId));
+    }
+    return { campaignId, designIds };
+  }
+
+  /** Generates `count` posters of the campaign's design, returning their ids. */
+  async addPosters(
+    campaignId: CampaignId,
+    designId: PosterDesignId,
+    count: number,
+  ): Promise<PosterId[]> {
+    const generated = await this.posterService.generatePosters(
+      campaignId,
+      designId,
+      count,
+    );
+    return generated.map(({ id }) => PosterId.from(id));
   }
 }
 
@@ -153,6 +170,6 @@ export class ServiceFixture {
  */
 export function setUpServices(): ServiceFixture {
   const fixture = new ServiceFixture(setUpTestDb());
-  beforeEach(() => fixture.reset());
+  beforeEach(() => fixture.rebuild());
   return fixture;
 }

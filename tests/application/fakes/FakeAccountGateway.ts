@@ -7,9 +7,7 @@ export class FakeAccountGateway implements AccountGateway {
   deleteCount = 0;
 
   /** @param onDelete What deleting the account cascades to. */
-  constructor(
-    private readonly onDelete: () => Promise<unknown> | void = () => {},
-  ) {}
+  constructor(private readonly onDelete: () => Promise<unknown> | void) {}
 
   async deleteCurrentAccount(): Promise<void> {
     if (this.refusal !== null) {

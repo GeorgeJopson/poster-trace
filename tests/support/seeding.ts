@@ -13,6 +13,7 @@ import { campaign, scan, user } from "@infrastructure/db/schema";
 import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleCampaignRepository";
 
 import { FakeBlobStore } from "./FakeBlobStore";
+import { CAMPAIGN_FIELDS, QR_PLACEMENT } from "./campaignDefaults";
 import { A4_PDF_DETAILS } from "./pdfs";
 
 // Writes for test set-up that the app has no write path for, or that it
@@ -24,7 +25,7 @@ export async function clearDatabase(db: Db) {
   await db.delete(user);
 }
 
-export async function insertUser(db: Db, id: string, name = `User ${id}`) {
+export async function insertUser(db: Db, id: UserId, name = `User ${id}`) {
   await db.insert(user).values({ id, name, email: `${id}@example.com` });
 }
 
@@ -32,7 +33,7 @@ export async function insertUser(db: Db, id: string, name = `User ${id}`) {
  * Deletes the user, which cascades to all of their data, as Better Auth does
  * when an account is deleted.
  */
-export async function deleteUser(db: Db, id: string) {
+export async function deleteUser(db: Db, id: UserId) {
   await db.delete(user).where(eq(user.id, id));
 }
 
@@ -77,11 +78,11 @@ export async function insertDesign(
 ): Promise<PosterDesignId> {
   const storedCampaign = Campaign.create(
     owner,
-    "Campaign",
-    CampaignTarget.create("https://example.com/"),
+    CAMPAIGN_FIELDS.name,
+    CampaignTarget.create(CAMPAIGN_FIELDS.target),
   );
   const design = storedCampaign.addDesign(
-    QrPlacement.create({ x: 10, y: 10, size: 20, rotation: 0 }),
+    QrPlacement.create(QR_PLACEMENT),
     PosterDesignImage.create(new Blob(["pdf"]), A4_PDF_DETAILS),
   );
   await new DrizzleCampaignRepository(db, new FakeBlobStore()).save(

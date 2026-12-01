@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { UserId } from "@domain/user/UserId";
 import { RESET_EMAIL_COOLDOWN_SECONDS } from "@infrastructure/auth/passwordRules";
 import { passwordResetEmail } from "@infrastructure/db/schema";
 import { tryClaimResetEmailCooldown } from "@infrastructure/email/resetEmailCooldown";
@@ -19,7 +20,7 @@ async function sentAt() {
 
 beforeEach(async () => {
   await clearDatabase();
-  await insertUser("alice");
+  await insertUser(UserId.from("alice"));
 });
 
 describe("tryClaimResetEmailCooldown", () => {

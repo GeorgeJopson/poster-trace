@@ -34,13 +34,12 @@ async function addDesign(campaignId: CampaignId) {
 
 /** A campaign of the signed-in user, created at `createdAt`, with `designCount` designs. */
 async function addCampaign(designCount: number) {
-  const campaignId = await fixture.addCampaign();
-  await setCampaignCreatedAt(fixture.db, campaignId, createdAt);
-  const designIds = [];
-  for (let i = 0; i < designCount; i++) {
-    designIds.push(await addDesign(campaignId));
+  const added = await fixture.addCampaignWithDesigns(designCount);
+  await setCampaignCreatedAt(fixture.db, added.campaignId, createdAt);
+  for (const designId of added.designIds) {
+    campaignOfDesign.set(designId, added.campaignId);
   }
-  return { campaignId, designIds };
+  return added;
 }
 
 /** A location at the given point. */
@@ -59,12 +58,11 @@ async function addPoster(
   posterName?: string,
   location: RegistrationLocationInput | null = null,
 ) {
-  const [{ id }] = await fixture.posterService.generatePosters(
+  const [posterId] = await fixture.addPosters(
     campaignOfDesign.get(designId)!,
     designId,
     1,
   );
-  const posterId = PosterId.from(id);
   if (posterName !== undefined) {
     await fixture.registrationService.register(posterId, posterName, location);
   }
