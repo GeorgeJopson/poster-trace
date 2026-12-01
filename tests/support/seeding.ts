@@ -27,10 +27,17 @@ export async function clearDatabase(db: Db) {
 export async function insertUser(
   db: Db,
   id: string,
-  name = `User ${id}`,
-  email = `${id}@example.com`,
+  { name = `User ${id}`, email = `${id}@example.com` } = {},
 ) {
   await db.insert(user).values({ id, name, email });
+}
+
+/**
+ * Deletes the user, which cascades to all of their data, as Better Auth does
+ * when an account is deleted.
+ */
+export async function deleteUser(db: Db, id: string) {
+  await db.delete(user).where(eq(user.id, id));
 }
 
 /**
@@ -72,15 +79,17 @@ export async function insertDesign(
   db: Db,
   owner: UserId,
 ): Promise<PosterDesignId> {
-  const stored = Campaign.create(
+  const storedCampaign = Campaign.create(
     owner,
     "Campaign",
     CampaignTarget.create("https://example.com/"),
   );
-  const design = stored.addDesign(
+  const design = storedCampaign.addDesign(
     QrPlacement.create({ x: 10, y: 10, size: 20, rotation: 0 }),
     PosterDesignImage.create(new Blob(["pdf"]), A4_PDF_DETAILS),
   );
-  await new DrizzleCampaignRepository(db, new FakeBlobStore()).save(stored);
+  await new DrizzleCampaignRepository(db, new FakeBlobStore()).save(
+    storedCampaign,
+  );
   return design.id;
 }
