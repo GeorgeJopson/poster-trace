@@ -72,8 +72,8 @@ export class ServiceFixture {
   /** Stores the users and builds everything again, on the emptied database. */
   async reset() {
     const { db } = this;
-    await insertUser(db, "alice", { name: "Alice" });
-    await insertUser(db, "bob", { name: "Bob" });
+    await insertUser(db, "alice", "Alice");
+    await insertUser(db, "bob", "Bob");
     const clock = () => this.now;
     this.now = new Date("2026-11-09T12:00:00.000Z");
 

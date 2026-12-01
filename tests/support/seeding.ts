@@ -24,12 +24,8 @@ export async function clearDatabase(db: Db) {
   await db.delete(user);
 }
 
-export async function insertUser(
-  db: Db,
-  id: string,
-  { name = `User ${id}`, email = `${id}@example.com` } = {},
-) {
-  await db.insert(user).values({ id, name, email });
+export async function insertUser(db: Db, id: string, name = `User ${id}`) {
+  await db.insert(user).values({ id, name, email: `${id}@example.com` });
 }
 
 /**
