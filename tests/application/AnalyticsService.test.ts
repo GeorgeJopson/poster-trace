@@ -281,8 +281,23 @@ describe("getCampaignAnalytics", () => {
       ids.push(await addPoster(designIds[0], 2));
     }
 
-    const analytics =
-      await fixture.analyticsService.getCampaignAnalytics(campaignId);
+    // The database happens to return posters in id order, so hand them over
+    // in reverse id order, leaving the tie-break to the service.
+    class ReverseIdOrderLookup extends DrizzlePosterAnalyticsLookup {
+      override async summarisePosters(id: CampaignId) {
+        return (await super.summarisePosters(id)).sort((a, b) =>
+          b.posterId.localeCompare(a.posterId),
+        );
+      }
+    }
+    const service = new AnalyticsService(
+      fixture.sessions,
+      fixture.campaigns,
+      new ReverseIdOrderLookup(fixture.db),
+      () => fixture.now,
+    );
+
+    const analytics = await service.getCampaignAnalytics(campaignId);
     expect(analytics.kind).toBe("posters");
     if (analytics.kind !== "posters") return;
     expect(analytics.topPosters.map(({ posterId }) => posterId)).toEqual(
