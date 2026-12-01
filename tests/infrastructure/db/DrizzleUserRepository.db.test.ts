@@ -7,7 +7,7 @@ import { clearDatabase, db, insertUser } from "./testDb";
 
 beforeEach(async () => {
   await clearDatabase();
-  await insertUser("alice");
+  await insertUser(UserId.from("alice"));
 });
 
 describe("DrizzleUserRepository", () => {

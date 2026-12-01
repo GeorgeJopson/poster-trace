@@ -1,12 +1,13 @@
 import { getDatabase } from "@netlify/database";
 import { drizzle } from "drizzle-orm/netlify-db";
+import type { PgAsyncDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 import { relations } from "./relations";
 
 // Connects to Netlify Database using NETLIFY_DB_URL, which Netlify sets in
 // builds and functions, and `netlify dev` sets locally. Each deploy preview
 // gets its own database branch automatically.
-function createDb() {
+function createDb(): Db {
   const client = getDatabase();
   if (client.driver === "server") return drizzle({ client, relations });
 
@@ -24,7 +25,11 @@ function createDb() {
   });
 }
 
-export type Db = ReturnType<typeof createDb>;
+/**
+ * Any Postgres database with the app's schema: Netlify Database in the app,
+ * or PGlite in the service tests (ADR-0023).
+ */
+export type Db = PgAsyncDatabase<PgQueryResultHKT, typeof relations>;
 
 const globalForDb = global as unknown as { db?: Db };
 

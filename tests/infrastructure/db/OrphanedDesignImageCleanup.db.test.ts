@@ -9,7 +9,7 @@ import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleC
 import { OrphanedDesignImageCleanup } from "@infrastructure/storage/OrphanedDesignImageCleanup";
 
 import { A4_PDF_DETAILS } from "../../support/pdfs";
-import { FakeBlobStore } from "./FakeBlobStore";
+import { FakeBlobStore } from "../../support/FakeBlobStore";
 import { clearDatabase, db, insertUser } from "./testDb";
 
 const alice = UserId.from("alice");

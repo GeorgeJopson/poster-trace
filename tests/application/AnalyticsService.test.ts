@@ -1,109 +1,93 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import type { RegistrationLocationInput } from "@application/dto/inputs";
 import { NotAuthenticatedError } from "@application/errors/NotAuthenticatedError";
 import { AnalyticsService } from "@application/services/AnalyticsService";
-import { CampaignService } from "@application/services/CampaignService";
-import { PosterDesignService } from "@application/services/PosterDesignService";
 import { CampaignId } from "@domain/campaign/CampaignId";
-import { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
+import type { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
 import { PosterId } from "@domain/poster/PosterId";
-import { PosterName } from "@domain/poster/PosterName";
-import { RegistrationLocation } from "@domain/poster/RegistrationLocation";
 import { NotFoundError } from "@domain/shared/NotFoundError";
+import { DrizzlePosterAnalyticsLookup } from "@infrastructure/repositories/DrizzlePosterAnalyticsLookup";
 
-import { makePdf } from "../support/pdfs";
-import { FakeSessionProvider } from "./fakes/FakeSessionProvider";
-import { InMemoryCampaignPosterLookup } from "./fakes/InMemoryCampaignPosterLookup";
-import { InMemoryCampaignRepository } from "./fakes/InMemoryCampaignRepository";
-import { InMemoryScanTargetCopy } from "./fakes/InMemoryScanTargetCopy";
-import { InMemoryPosterAnalyticsLookup } from "./fakes/InMemoryPosterAnalyticsLookup";
+import { insertScans, setCampaignCreatedAt } from "../support/seeding";
+import { setUpServices } from "./serviceFixture";
 
 const { TOP_POSTER_COUNT } = AnalyticsService;
-const qrPlacement = { x: 10, y: 20, size: 15, rotation: 45 };
 const createdAt = new Date("2026-11-02T09:41:07.000Z");
-let now: Date;
 
-let sessions: FakeSessionProvider;
-let campaigns: InMemoryCampaignRepository;
-let posterAnalytics: InMemoryPosterAnalyticsLookup;
-/** The campaign each design added by `addCampaign` belongs to. */
-let campaignOfDesign: Map<string, CampaignId>;
-let campaignService: CampaignService;
-let service: AnalyticsService;
+const fixture = setUpServices();
 
-/** A campaign of the signed-in user with `designCount` designs. */
+/** The campaign each design added by `addCampaign` or `addDesign` belongs to. */
+let campaignOfDesign: Map<PosterDesignId, CampaignId>;
+
+beforeEach(() => {
+  fixture.now = new Date("2026-11-05T15:00:00.000Z");
+  campaignOfDesign = new Map();
+});
+
+/** Adds a design to the campaign, returning its id. */
+async function addDesign(campaignId: CampaignId) {
+  const designId = await fixture.addDesign(campaignId);
+  campaignOfDesign.set(designId, campaignId);
+  return designId;
+}
+
+/** A campaign of the signed-in user, created at `createdAt`, with `designCount` designs. */
 async function addCampaign(designCount: number) {
-  const { id } = await campaignService.createCampaign({
-    name: "Campaign",
-    target: "https://example.com/",
-  });
-  posterAnalytics.setCreatedAt(CampaignId.from(id), createdAt);
-  const designs = new PosterDesignService(sessions, campaigns);
-  for (let i = 0; i < designCount; i++) {
-    await designs.createPosterDesign(id, {
-      image: new Blob([await makePdf()], { type: "application/pdf" }),
-      qrPlacement,
-    });
+  const added = await fixture.addCampaignWithDesigns(designCount);
+  await setCampaignCreatedAt(fixture.db, added.campaignId, createdAt);
+  for (const designId of added.designIds) {
+    campaignOfDesign.set(designId, added.campaignId);
   }
-  const campaign = await campaignService.getMyCampaign(id);
-  const designIds = campaign!.posterDesigns.map((design) => design.id);
-  for (const designId of designIds) {
-    campaignOfDesign.set(designId, CampaignId.from(id));
-  }
-  return { campaignId: id, designIds };
+  return added;
 }
 
 /** A location at the given point. */
-function at(latitude: number, longitude: number) {
-  return RegistrationLocation.create({ latitude, longitude });
+function at(latitude: number, longitude: number): RegistrationLocationInput {
+  return { latitude, longitude };
 }
 
 /**
- * Adds a poster of the design with `scanCount` scans to its campaign's
- * analytics, registered with `posterName` and `location` if a poster name is
- * given.
+ * Generates a poster of the design with `scanCount` scans, all on the day the
+ * campaign began, registered with `posterName` and `location` if a poster
+ * name is given.
  */
 async function addPoster(
-  designId: string,
+  designId: PosterDesignId,
   scanCount: number,
   posterName?: string,
-  location: RegistrationLocation | null = null,
+  location: RegistrationLocationInput | null = null,
 ) {
-  const posterId = PosterId.generate();
-  posterAnalytics.add(campaignOfDesign.get(designId)!, {
+  const [posterId] = await fixture.addPosters(
+    campaignOfDesign.get(designId)!,
+    designId,
+    1,
+  );
+  if (posterName !== undefined) {
+    await fixture.registrationService.register(posterId, posterName, location);
+  }
+  await addScans(
     posterId,
-    designId: PosterDesignId.from(designId),
-    posterName: posterName === undefined ? null : PosterName.create(posterName),
-    location: posterName === undefined ? null : location,
-    scanCount,
-  });
+    ...Array<string>(scanCount).fill(createdAt.toISOString()),
+  );
   return posterId;
 }
 
-beforeEach(() => {
-  sessions = new FakeSessionProvider("alice");
-  campaigns = new InMemoryCampaignRepository();
-  posterAnalytics = new InMemoryPosterAnalyticsLookup();
-  campaignOfDesign = new Map();
-  campaignService = new CampaignService(
-    sessions,
-    campaigns,
-    new InMemoryCampaignPosterLookup(),
-    new InMemoryScanTargetCopy(),
+/** Records a scan of the poster at each of the ISO times. */
+async function addScans(posterId: PosterId, ...times: string[]) {
+  await insertScans(
+    fixture.db,
+    posterId,
+    ...times.map((time) => new Date(time)),
   );
-  now = new Date("2026-11-05T15:00:00.000Z");
-  service = new AnalyticsService(
-    sessions,
-    campaigns,
-    posterAnalytics,
-    () => now,
-  );
-});
+}
 
 describe("getCampaignAnalytics", () => {
   it("reports no posters when none of the campaign's designs has any", async () => {
     const { campaignId } = await addCampaign(2);
-    expect(await service.getCampaignAnalytics(campaignId)).toEqual({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toEqual({
       kind: "noPosters",
     });
   });
@@ -111,20 +95,16 @@ describe("getCampaignAnalytics", () => {
   it("gives each UTC day from the campaign's start day through today, with each design's scans on each day", async () => {
     const { campaignId, designIds } = await addCampaign(3);
     const [first, , third] = designIds;
-    await addPoster(first, 3);
-    const id = CampaignId.from(campaignId);
-    posterAnalytics.addDailyScans(id, {
-      designId: PosterDesignId.from(first),
-      day: "2026-11-03",
-      scanCount: 2,
-    });
-    posterAnalytics.addDailyScans(id, {
-      designId: PosterDesignId.from(third),
-      day: "2026-11-05",
-      scanCount: 1,
-    });
+    await addScans(
+      await addPoster(first, 0),
+      "2026-11-03T00:00:00.000Z",
+      "2026-11-03T23:59:59.999Z",
+    );
+    await addScans(await addPoster(third, 0), "2026-11-05T14:59:59.999Z");
 
-    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toMatchObject({
       kind: "posters",
       scansOverTime: {
         days: ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"],
@@ -139,14 +119,14 @@ describe("getCampaignAnalytics", () => {
 
   it("leaves out scans dated after today", async () => {
     const { campaignId, designIds } = await addCampaign(1);
-    await addPoster(designIds[0], 1);
-    posterAnalytics.addDailyScans(CampaignId.from(campaignId), {
-      designId: PosterDesignId.from(designIds[0]),
-      day: "2026-11-06",
-      scanCount: 1,
-    });
+    await addScans(
+      await addPoster(designIds[0], 0),
+      "2026-11-06T00:00:00.000Z",
+    );
 
-    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toMatchObject({
       scansOverTime: { dailyScansByDesign: [[0, 0, 0, 0]] },
     });
   });
@@ -154,13 +134,16 @@ describe("getCampaignAnalytics", () => {
   it("splits days at midnight UTC", async () => {
     const { campaignId, designIds } = await addCampaign(1);
     await addPoster(designIds[0], 0);
-    posterAnalytics.setCreatedAt(
-      CampaignId.from(campaignId),
+    await setCampaignCreatedAt(
+      fixture.db,
+      campaignId,
       new Date("2026-11-02T23:59:59.999Z"),
     );
-    now = new Date("2026-11-03T00:00:00.000Z");
+    fixture.now = new Date("2026-11-03T00:00:00.000Z");
 
-    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toMatchObject({
       scansOverTime: { days: ["2026-11-02", "2026-11-03"] },
     });
   });
@@ -173,7 +156,9 @@ describe("getCampaignAnalytics", () => {
     const c = await addPoster(first, 3, "Bus stop");
     await addPoster(second, 0, "Station");
 
-    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toMatchObject({
       topPosters: [
         { posterId: b, posterName: "Corner café", scanCount: 4 },
         { posterId: c, posterName: "Bus stop", scanCount: 3 },
@@ -186,7 +171,9 @@ describe("getCampaignAnalytics", () => {
     const { campaignId, designIds } = await addCampaign(1);
     const poster = await addPoster(designIds[0], 2);
 
-    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toMatchObject({
       topPosters: [{ posterId: poster, posterName: null, scanCount: 2 }],
     });
   });
@@ -199,7 +186,8 @@ describe("getCampaignAnalytics", () => {
     await addPoster(first, 5, "Station");
     await addPoster(second, 2);
 
-    const analytics = await service.getCampaignAnalytics(campaignId);
+    const analytics =
+      await fixture.analyticsService.getCampaignAnalytics(campaignId);
     expect(analytics).toMatchObject({
       scanMap: {
         maxScanCount: 3,
@@ -222,7 +210,9 @@ describe("getCampaignAnalytics", () => {
     await addPoster(designIds[0], 1, "Station");
     await addPoster(designIds[0], 4);
 
-    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toMatchObject({
       scanMap: {
         posters: [],
         maxScanCount: 0,
@@ -238,7 +228,9 @@ describe("getCampaignAnalytics", () => {
     await addPoster(other.designIds[0], 3);
     await addPoster(designIds[0], 0);
 
-    expect(await service.getCampaignAnalytics(campaignId)).toEqual({
+    expect(
+      await fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).toEqual({
       kind: "posters",
       scansOverTime: {
         days: ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"],
@@ -257,21 +249,26 @@ describe("getCampaignAnalytics", () => {
   it("leaves out posters of designs the campaign didn't have when it was loaded", async () => {
     const { campaignId, designIds } = await addCampaign(1);
     await addPoster(designIds[0], 1, "Station", at(51.5, -0.12));
-    posterAnalytics.add(CampaignId.from(campaignId), {
-      posterId: PosterId.generate(),
-      designId: PosterDesignId.generate(),
-      posterName: PosterName.create("Corner café"),
-      location: at(51.6, -0.1),
-      scanCount: 4,
-    });
-    posterAnalytics.addDailyScans(CampaignId.from(campaignId), {
-      designId: PosterDesignId.generate(),
-      day: "2026-11-03",
-      scanCount: 4,
-    });
+    // A design, with a scanned poster, added after the service loads the
+    // campaign but before it reads the posters.
+    class LateDesignLookup extends DrizzlePosterAnalyticsLookup {
+      override async summarisePosters(id: CampaignId) {
+        const late = await addDesign(campaignId);
+        const poster = await addPoster(late, 0, "Corner café", at(51.6, -0.1));
+        await addScans(poster, ...Array(4).fill("2026-11-03T12:00:00.000Z"));
+        return super.summarisePosters(id);
+      }
+    }
+    const service = new AnalyticsService(
+      fixture.sessions,
+      fixture.campaigns,
+      new LateDesignLookup(fixture.db),
+      () => fixture.now,
+    );
 
     expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
-      scansOverTime: { dailyScansByDesign: [[0, 0, 0, 0]] },
+      // Station's one scan, on the day the campaign began.
+      scansOverTime: { dailyScansByDesign: [[1, 0, 0, 0]] },
       topPosters: [{ posterName: "Station", scanCount: 1 }],
       scanMap: { maxScanCount: 1, unmappedPosterCount: 0, posterCount: 1 },
     });
@@ -279,10 +276,26 @@ describe("getCampaignAnalytics", () => {
 
   it(`lists at most ${TOP_POSTER_COUNT} posters, ordering ones with the same scan count by id`, async () => {
     const { campaignId, designIds } = await addCampaign(1);
-    const ids: string[] = [];
+    const ids: PosterId[] = [];
     for (let i = 0; i <= TOP_POSTER_COUNT; i++) {
       ids.push(await addPoster(designIds[0], 2));
     }
+
+    // The database happens to return posters in id order, so hand them over
+    // in reverse id order, leaving the tie-break to the service.
+    class ReverseIdOrderLookup extends DrizzlePosterAnalyticsLookup {
+      override async summarisePosters(id: CampaignId) {
+        return (await super.summarisePosters(id)).sort((a, b) =>
+          b.posterId.localeCompare(a.posterId),
+        );
+      }
+    }
+    const service = new AnalyticsService(
+      fixture.sessions,
+      fixture.campaigns,
+      new ReverseIdOrderLookup(fixture.db),
+      () => fixture.now,
+    );
 
     const analytics = await service.getCampaignAnalytics(campaignId);
     expect(analytics.kind).toBe("posters");
@@ -294,29 +307,29 @@ describe("getCampaignAnalytics", () => {
 
   it("throws NotFoundError for another user's campaign", async () => {
     const { campaignId } = await addCampaign(1);
-    sessions.signInAs("bob");
-    await expect(service.getCampaignAnalytics(campaignId)).rejects.toThrow(
-      NotFoundError,
-    );
+    fixture.sessions.signInAs("bob");
+    await expect(
+      fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).rejects.toThrow(NotFoundError);
   });
 
   it.each([
     ["a non-UUID campaign id", () => "1"],
     ["an unknown campaign id", () => CampaignId.generate()],
   ])("throws NotFoundError for %s", async (_case, campaignId) => {
-    await expect(service.getCampaignAnalytics(campaignId())).rejects.toThrow(
-      NotFoundError,
-    );
+    await expect(
+      fixture.analyticsService.getCampaignAnalytics(campaignId()),
+    ).rejects.toThrow(NotFoundError);
   });
 
   it("throws NotAuthenticatedError when signed out, whatever the input", async () => {
     const { campaignId } = await addCampaign(1);
-    sessions.signOut();
-    await expect(service.getCampaignAnalytics(campaignId)).rejects.toThrow(
-      NotAuthenticatedError,
-    );
-    await expect(service.getCampaignAnalytics("not-a-uuid")).rejects.toThrow(
-      NotAuthenticatedError,
-    );
+    fixture.sessions.signOut();
+    await expect(
+      fixture.analyticsService.getCampaignAnalytics(campaignId),
+    ).rejects.toThrow(NotAuthenticatedError);
+    await expect(
+      fixture.analyticsService.getCampaignAnalytics("not-a-uuid"),
+    ).rejects.toThrow(NotAuthenticatedError);
   });
 });

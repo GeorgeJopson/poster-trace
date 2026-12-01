@@ -24,6 +24,14 @@ export async function makePdf(
   return (await pdf.save()) as Uint8Array<ArrayBuffer>;
 }
 
+/** `content` uploaded as a poster design image, typed as a PDF unless `type` says otherwise. */
+export function designUpload(
+  content: BlobPart,
+  type: string = PosterDesignImageRules.PDF_TYPE,
+): Blob {
+  return new Blob([content], { type });
+}
+
 /**
  * What `PosterDesignImage.create` is given for a valid design: a
  * one-page portrait A4 PDF. The bytes themselves aren't parsed there.

@@ -47,6 +47,7 @@
   },
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",
+    "@electric-sql/pglite": "^0.6.1",
     "@playwright/test": "^1.64.1",
     "@react-email/ui": "6.11.8",
     "@types/node": "^26.5.0",
@@ -74,5 +75,10 @@
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true
+  },
+  "overrides": {
+    "waddler": {
+      "@electric-sql/pglite": "$@electric-sql/pglite"
+    }
   }
 }

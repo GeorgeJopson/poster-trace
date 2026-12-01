@@ -1,8 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
 import pg from "pg";
 
-const MIGRATIONS_DIR = path.join(process.cwd(), "netlify/database/migrations");
+import { applyMigrations } from "../../support/migrations";
 
 /**
  * Recreates the test database's schema by applying every migration in order,
@@ -24,16 +22,7 @@ export default async function setup() {
   await client.connect();
   try {
     await client.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
-    const migrations = fs.readdirSync(MIGRATIONS_DIR).sort();
-    for (const migration of migrations) {
-      const sql = fs.readFileSync(
-        path.join(MIGRATIONS_DIR, migration, "migration.sql"),
-        "utf8",
-      );
-      for (const statement of sql.split("--> statement-breakpoint")) {
-        if (statement.trim()) await client.query(statement);
-      }
-    }
+    await applyMigrations((statement) => client.query(statement));
   } finally {
     await client.end();
   }
