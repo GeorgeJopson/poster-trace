@@ -7,6 +7,7 @@ import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
 
 import { CAMPAIGN_FIELDS, QR_PLACEMENT } from "../support/campaignDefaults";
+import { setCampaignCreatedAt } from "../support/seeding";
 import { setUpServices } from "./serviceFixture";
 
 const fixture = setUpServices();
@@ -57,6 +58,18 @@ describe("listMyCampaigns", () => {
       ...CAMPAIGN_FIELDS,
       name: "Second",
     });
+    // PGlite's clock ticks in milliseconds, so the two would often be
+    // stamped with the same time.
+    await setCampaignCreatedAt(
+      fixture.db,
+      CampaignId.from(first.id),
+      new Date("2026-01-01T09:00:00Z"),
+    );
+    await setCampaignCreatedAt(
+      fixture.db,
+      CampaignId.from(second.id),
+      new Date("2026-01-01T09:01:00Z"),
+    );
 
     const list = await fixture.campaignService.listMyCampaigns();
     expect(list.map(({ id }) => id)).toEqual([first.id, second.id]);

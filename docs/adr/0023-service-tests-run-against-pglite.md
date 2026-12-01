@@ -17,4 +17,5 @@ The `*.db.test.ts` suite still runs against a real Postgres in Docker (`npm run 
 - `Db` is typed as Drizzle's general `PgAsyncDatabase`, so both the Netlify client and the PGlite client fit.
 - Tests set up data through the app's real write paths. Scans are the exception: only the scan-redirect edge function records them, so tests insert them directly.
 - `campaign.created_at` is set by the database's `now()`, which fake timers can't change. Tests that need a fixed creation time overwrite it with a direct update.
+- PGlite's clock has millisecond resolution, so rows written within the same millisecond tie on `created_at`, whether stamped by `now()` or `clock_timestamp()`. Tests that check creation order (of campaigns, or of designs added in one save) must set the times explicitly.
 - Service tests also exercise the repositories' SQL, which overlaps with the `*.db.test.ts` suite. That overlap is accepted.
