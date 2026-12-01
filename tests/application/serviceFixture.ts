@@ -55,7 +55,6 @@ export class ServiceFixture {
   campaigns!: DrizzleCampaignRepository;
   posters!: DrizzlePosterRepository;
   campaignPosters!: DrizzleCampaignPosterLookup;
-  posterAnalytics!: DrizzlePosterAnalyticsLookup;
 
   accountService!: AccountService;
   analyticsService!: AnalyticsService;
@@ -90,7 +89,6 @@ export class ServiceFixture {
     this.campaigns = new DrizzleCampaignRepository(db, this.designImages);
     this.posters = new DrizzlePosterRepository(db);
     this.campaignPosters = new DrizzleCampaignPosterLookup(db);
-    this.posterAnalytics = new DrizzlePosterAnalyticsLookup(db);
 
     this.accountService = new AccountService(
       this.sessions,
@@ -100,7 +98,7 @@ export class ServiceFixture {
     this.analyticsService = new AnalyticsService(
       this.sessions,
       this.campaigns,
-      this.posterAnalytics,
+      new DrizzlePosterAnalyticsLookup(db),
       clock,
     );
     this.campaignService = new CampaignService(

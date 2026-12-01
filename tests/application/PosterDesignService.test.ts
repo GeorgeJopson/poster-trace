@@ -7,7 +7,7 @@ import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
 
 import { makePdf } from "../support/pdfs";
-import { QR_PLACEMENT as qrPlacement, setUpServices } from "./serviceFixture";
+import { QR_PLACEMENT, setUpServices } from "./serviceFixture";
 
 /** A one-page portrait A4 PDF, which every test design starts from. */
 let a4Pdf: Uint8Array<ArrayBuffer>;
@@ -29,12 +29,12 @@ describe("createPosterDesign", () => {
   it("adds a design to the campaign, with its image", async () => {
     await fixture.posterDesignService.createPosterDesign(campaignId, {
       image: image(),
-      qrPlacement,
+      qrPlacement: QR_PLACEMENT,
     });
 
     const campaign = await fixture.campaignService.getMyCampaign(campaignId);
     expect(campaign?.posterDesigns).toEqual([
-      { id: expect.any(String), qrPlacement },
+      { id: expect.any(String), qrPlacement: QR_PLACEMENT },
     ]);
     const designId = campaign!.posterDesigns[0].id;
     expect(PosterDesignId.parse(designId)).toBe(designId);
@@ -50,11 +50,11 @@ describe("createPosterDesign", () => {
   it("keeps the campaign's other designs", async () => {
     await fixture.posterDesignService.createPosterDesign(campaignId, {
       image: image(),
-      qrPlacement,
+      qrPlacement: QR_PLACEMENT,
     });
     await fixture.posterDesignService.createPosterDesign(campaignId, {
       image: image(),
-      qrPlacement: { ...qrPlacement, x: 50 },
+      qrPlacement: { ...QR_PLACEMENT, x: 50 },
     });
     const campaign = await fixture.campaignService.getMyCampaign(campaignId);
     expect(campaign?.posterDesigns.map((d) => d.qrPlacement.x)).toEqual([
@@ -65,26 +65,41 @@ describe("createPosterDesign", () => {
   it.each([
     [
       "an out-of-range QR value",
-      { image: image(), qrPlacement: { ...qrPlacement, rotation: -3 } },
+      { image: image(), qrPlacement: { ...QR_PLACEMENT, rotation: -3 } },
     ],
     [
       "a NaN QR value",
-      { image: image(), qrPlacement: { ...qrPlacement, x: NaN } },
+      { image: image(), qrPlacement: { ...QR_PLACEMENT, x: NaN } },
     ],
-    ["a non-PDF file", { image: image("text/plain", "hello"), qrPlacement }],
+    [
+      "a non-PDF file",
+      { image: image("text/plain", "hello"), qrPlacement: QR_PLACEMENT },
+    ],
     [
       "a PNG",
-      { image: image("image/png", "\x89PNG\r\n\x1a\npng"), qrPlacement },
+      {
+        image: image("image/png", "\x89PNG\r\n\x1a\npng"),
+        qrPlacement: QR_PLACEMENT,
+      },
     ],
     [
       "a text file labelled as a PDF",
-      { image: image("application/pdf", "not a pdf"), qrPlacement },
+      {
+        image: image("application/pdf", "not a pdf"),
+        qrPlacement: QR_PLACEMENT,
+      },
     ],
     [
       "an unreadable PDF",
-      { image: image("application/pdf", "%PDF-1.7 garbage"), qrPlacement },
+      {
+        image: image("application/pdf", "%PDF-1.7 garbage"),
+        qrPlacement: QR_PLACEMENT,
+      },
     ],
-    ["an empty file", { image: image("application/pdf", ""), qrPlacement }],
+    [
+      "an empty file",
+      { image: image("application/pdf", ""), qrPlacement: QR_PLACEMENT },
+    ],
   ])("rejects %s before storing anything", async (_case, input) => {
     await expect(
       fixture.posterDesignService.createPosterDesign(campaignId, input),
@@ -99,7 +114,7 @@ describe("createPosterDesign", () => {
     await expect(
       fixture.posterDesignService.createPosterDesign(campaignId, {
         image: image("application/pdf", await makePdf(2)),
-        qrPlacement,
+        qrPlacement: QR_PLACEMENT,
       }),
     ).rejects.toThrow(
       new ValidationError("The PDF must have exactly one page."),
@@ -111,7 +126,7 @@ describe("createPosterDesign", () => {
     await expect(
       fixture.posterDesignService.createPosterDesign(campaignId, {
         image: image("application/pdf", await makePdf(1, [612, 792])),
-        qrPlacement,
+        qrPlacement: QR_PLACEMENT,
       }),
     ).rejects.toThrow(
       new ValidationError("The PDF's page must be portrait A4 (210 x 297 mm)."),
@@ -123,7 +138,7 @@ describe("createPosterDesign", () => {
     await expect(
       fixture.posterDesignService.createPosterDesign(campaignId, {
         image: image("application/pdf", "%PDF-1.7 garbage"),
-        qrPlacement,
+        qrPlacement: QR_PLACEMENT,
       }),
     ).rejects.toThrow(new ValidationError("This PDF can't be read."));
   });
@@ -132,7 +147,7 @@ describe("createPosterDesign", () => {
     // So a PDF can't be served inline by uploading it as an image.
     await fixture.posterDesignService.createPosterDesign(campaignId, {
       image: image("image/png"),
-      qrPlacement,
+      qrPlacement: QR_PLACEMENT,
     });
     const designId = (await fixture.campaignService.getMyCampaign(campaignId))!
       .posterDesigns[0].id;
@@ -145,7 +160,7 @@ describe("createPosterDesign", () => {
     await expect(
       fixture.posterDesignService.createPosterDesign(campaignId, {
         image: image("image/png", await makePdf(2)),
-        qrPlacement,
+        qrPlacement: QR_PLACEMENT,
       }),
     ).rejects.toThrow(
       new ValidationError("The PDF must have exactly one page."),
@@ -157,7 +172,7 @@ describe("createPosterDesign", () => {
     await expect(
       fixture.posterDesignService.createPosterDesign(campaignId, {
         image: image(),
-        qrPlacement,
+        qrPlacement: QR_PLACEMENT,
       }),
     ).rejects.toThrow(NotFoundError);
     expect(fixture.designImages.blobs.size).toBe(0);
@@ -168,7 +183,7 @@ describe("createPosterDesign", () => {
       await expect(
         fixture.posterDesignService.createPosterDesign(id, {
           image: image(),
-          qrPlacement,
+          qrPlacement: QR_PLACEMENT,
         }),
       ).rejects.toThrow(NotFoundError);
     }
@@ -213,13 +228,13 @@ describe("when signed out", () => {
     await expect(
       fixture.posterDesignService.createPosterDesign(campaignId, {
         image: image(),
-        qrPlacement,
+        qrPlacement: QR_PLACEMENT,
       }),
     ).rejects.toThrow(NotAuthenticatedError);
     await expect(
       fixture.posterDesignService.createPosterDesign("not-a-uuid", {
         image: image("text/plain"),
-        qrPlacement: { ...qrPlacement, x: -1 },
+        qrPlacement: { ...QR_PLACEMENT, x: -1 },
       }),
     ).rejects.toThrow(NotAuthenticatedError);
     await expect(

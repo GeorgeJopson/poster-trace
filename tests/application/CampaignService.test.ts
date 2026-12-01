@@ -8,7 +8,7 @@ import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
 
 import { makePdf } from "../support/pdfs";
-import { CAMPAIGN_FIELDS as fields, setUpServices } from "./serviceFixture";
+import { CAMPAIGN_FIELDS, QR_PLACEMENT, setUpServices } from "./serviceFixture";
 
 const fixture = setUpServices();
 
@@ -56,14 +56,17 @@ describe("createCampaign", () => {
 describe("listMyCampaigns", () => {
   it("lists only the user's campaigns, in creation order", async () => {
     const first = await fixture.campaignService.createCampaign({
-      ...fields,
+      ...CAMPAIGN_FIELDS,
       name: "First",
     });
     fixture.sessions.signInAs("bob");
-    await fixture.campaignService.createCampaign({ ...fields, name: "Bob's" });
+    await fixture.campaignService.createCampaign({
+      ...CAMPAIGN_FIELDS,
+      name: "Bob's",
+    });
     fixture.sessions.signInAs("alice");
     const second = await fixture.campaignService.createCampaign({
-      ...fields,
+      ...CAMPAIGN_FIELDS,
       name: "Second",
     });
 
@@ -74,14 +77,16 @@ describe("listMyCampaigns", () => {
 
 describe("getMyCampaign", () => {
   it("returns the user's campaign", async () => {
-    const created = await fixture.campaignService.createCampaign(fields);
+    const created =
+      await fixture.campaignService.createCampaign(CAMPAIGN_FIELDS);
     expect(await fixture.campaignService.getMyCampaign(created.id)).toEqual(
       created,
     );
   });
 
   it("returns null for another user's campaign", async () => {
-    const created = await fixture.campaignService.createCampaign(fields);
+    const created =
+      await fixture.campaignService.createCampaign(CAMPAIGN_FIELDS);
     fixture.sessions.signInAs("bob");
     expect(await fixture.campaignService.getMyCampaign(created.id)).toBeNull();
   });
@@ -102,7 +107,8 @@ describe("getMyCampaign", () => {
 
 describe("updateCampaign", () => {
   it("updates the name and target", async () => {
-    const { id } = await fixture.campaignService.createCampaign(fields);
+    const { id } =
+      await fixture.campaignService.createCampaign(CAMPAIGN_FIELDS);
     await fixture.campaignService.updateCampaign(id, {
       name: "Renamed",
       target: " https://example.com/new ",
@@ -115,17 +121,16 @@ describe("updateCampaign", () => {
 
   it("keeps the campaign's designs and their images", async () => {
     const id = await fixture.addCampaign();
-    const qrPlacement = { x: 10, y: 20, size: 15, rotation: 45 };
     await fixture.addDesign(id, {
       image: new Blob([await makePdf(1)], { type: "application/pdf" }),
-      qrPlacement,
+      qrPlacement: QR_PLACEMENT,
     });
 
-    await fixture.campaignService.updateCampaign(id, fields);
+    await fixture.campaignService.updateCampaign(id, CAMPAIGN_FIELDS);
 
     const campaign = await fixture.campaignService.getMyCampaign(id);
     expect(campaign?.posterDesigns).toEqual([
-      { id: expect.any(String), qrPlacement },
+      { id: expect.any(String), qrPlacement: QR_PLACEMENT },
     ]);
     expect(fixture.designImages.blobs.size).toBe(1);
     expect(
@@ -136,10 +141,11 @@ describe("updateCampaign", () => {
   });
 
   it("throws NotFoundError for another user's campaign", async () => {
-    const { id } = await fixture.campaignService.createCampaign(fields);
+    const { id } =
+      await fixture.campaignService.createCampaign(CAMPAIGN_FIELDS);
     fixture.sessions.signInAs("bob");
     await expect(
-      fixture.campaignService.updateCampaign(id, fields),
+      fixture.campaignService.updateCampaign(id, CAMPAIGN_FIELDS),
     ).rejects.toThrow(NotFoundError);
     fixture.sessions.signInAs("alice");
     expect(await fixture.campaignService.getMyCampaign(id)).toMatchObject({
@@ -149,10 +155,13 @@ describe("updateCampaign", () => {
 
   it("throws NotFoundError for a non-UUID or unknown id", async () => {
     await expect(
-      fixture.campaignService.updateCampaign("1", fields),
+      fixture.campaignService.updateCampaign("1", CAMPAIGN_FIELDS),
     ).rejects.toThrow(NotFoundError);
     await expect(
-      fixture.campaignService.updateCampaign(CampaignId.generate(), fields),
+      fixture.campaignService.updateCampaign(
+        CampaignId.generate(),
+        CAMPAIGN_FIELDS,
+      ),
     ).rejects.toThrow(NotFoundError);
   });
 
@@ -162,7 +171,7 @@ describe("updateCampaign", () => {
     const [otherId] = await addPosters(await fixture.addCampaign(), 1);
 
     await fixture.campaignService.updateCampaign(id, {
-      ...fields,
+      ...CAMPAIGN_FIELDS,
       target: "https://example.com/new",
     });
 
@@ -171,13 +180,15 @@ describe("updateCampaign", () => {
         "https://example.com/new",
       );
     }
-    expect(fixture.scanTargets.targets.get(otherId)).toBe(fields.target);
+    expect(fixture.scanTargets.targets.get(otherId)).toBe(
+      CAMPAIGN_FIELDS.target,
+    );
   });
 
   it("repairs a copy a failure left behind when the campaign is saved again", async () => {
     const id = await fixture.addCampaign();
     const [posterId] = await addPosters(id, 1);
-    const changed = { ...fields, target: "https://example.com/new" };
+    const changed = { ...CAMPAIGN_FIELDS, target: "https://example.com/new" };
     fixture.scanTargets.fail = true;
     await expect(
       fixture.campaignService.updateCampaign(id, changed),
@@ -210,7 +221,8 @@ describe("updateCampaign", () => {
   });
 
   it("rejects an invalid target without saving", async () => {
-    const { id } = await fixture.campaignService.createCampaign(fields);
+    const { id } =
+      await fixture.campaignService.createCampaign(CAMPAIGN_FIELDS);
     await expect(
       fixture.campaignService.updateCampaign(id, {
         name: "Renamed",
@@ -225,7 +237,8 @@ describe("updateCampaign", () => {
 
 describe("when signed out", () => {
   it("throws NotAuthenticatedError from every use case, whatever the input", async () => {
-    const { id } = await fixture.campaignService.createCampaign(fields);
+    const { id } =
+      await fixture.campaignService.createCampaign(CAMPAIGN_FIELDS);
     fixture.sessions.signOut();
 
     await expect(fixture.campaignService.listMyCampaigns()).rejects.toThrow(

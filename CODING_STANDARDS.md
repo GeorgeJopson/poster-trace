@@ -42,7 +42,7 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 
 ## Tests
 
-- **Test at the layer boundaries**, in `tests/<layer>/`. Construct the class under test directly, passing its constructor arguments yourself. Tests never use `di/`.
+- **Test at the layer boundaries**, in `tests/<layer>/`. Construct the class under test directly, passing its constructor arguments yourself (service tests get theirs from the shared fixture below). Tests never use `di/`.
 - **Service tests use the real Drizzle repositories and lookups, on PGlite** (ADR-0023), through the shared fixture: `setUpServices()` in `tests/application/serviceFixture.ts` builds every service, repository and fake afresh before each test, with `alice` (signed in) and `bob` stored. Don't write in-memory fakes of the repositories or lookups; only Better Auth and Netlify Blobs are faked. Add set-up that several service tests need to the fixture rather than repeating it. Set data up through the services under test, or `tests/support/seeding.ts` for what they can't reach: users (Better Auth is faked), scans (only the edge function records them), `created_at` (stamped by the database), and a stored design when the test isn't about campaigns.
 - **`tests/infrastructure/db/` is the authority on Postgres behaviour**: it runs against real Postgres (`npm run test:db`), so test each query's edge cases there.
 - **Presentation is covered by end-to-end tests** in `tests/e2e/`. Find elements by role and label, not by CSS classes.
