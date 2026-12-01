@@ -6,4 +6,4 @@ Every service, repository and gateway takes its dependencies through its constru
 
 - **Better Auth is the one exception.** `infrastructure/auth/betterAuth.ts` exports a module-level `auth`, which both di and the auth route import. The module is already build-safe (`db` is a lazy Proxy, and Resend loads on first send), and no test needs to inject into the config, so a factory would add code for nothing.
 - Services are process-wide singletons, so they must be stateless. Per-request state lives outside the container: `BetterAuthSessionProvider` memoises with React `cache()`, and presentation's `getCampaign` does the same for per-request query caching.
-- Tests never use `di/`. They construct the class under test directly, with fakes.
+- Tests never use `di/`. They construct the class under test directly, passing its dependencies themselves (real repositories on PGlite for service tests, see ADR-0023).

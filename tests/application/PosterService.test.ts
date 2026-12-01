@@ -9,20 +9,28 @@ import { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
 import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
+import { UserId } from "@domain/user/UserId";
 
+import { DrizzleCampaignPosterLookup } from "@infrastructure/repositories/DrizzleCampaignPosterLookup";
+import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleCampaignRepository";
+import { DrizzlePosterRepository } from "@infrastructure/repositories/DrizzlePosterRepository";
+
+import { FakeBlobStore } from "../support/FakeBlobStore";
 import { makePdf } from "../support/pdfs";
+import { setUpTestDb } from "../support/pglite";
+import { insertUser } from "../support/seeding";
 import { FakeSessionProvider } from "./fakes/FakeSessionProvider";
-import { InMemoryCampaignPosterLookup } from "./fakes/InMemoryCampaignPosterLookup";
-import { InMemoryCampaignRepository } from "./fakes/InMemoryCampaignRepository";
-import { InMemoryPosterRepository } from "./fakes/InMemoryPosterRepository";
 import { InMemoryScanTargetCopy } from "./fakes/InMemoryScanTargetCopy";
 
 const BASE_URL = "https://www.postertrace.app";
 const qrPlacement = { x: 10, y: 20, size: 15, rotation: 45 };
 
+const testDb = setUpTestDb();
+
 let sessions: FakeSessionProvider;
-let campaigns: InMemoryCampaignRepository;
-let posters: InMemoryPosterRepository;
+let campaigns: DrizzleCampaignRepository;
+let posters: DrizzlePosterRepository;
+let campaignPosters: DrizzleCampaignPosterLookup;
 let scanTargets: InMemoryScanTargetCopy;
 let campaignService: CampaignService;
 let service: PosterService;
@@ -42,15 +50,37 @@ async function addCampaignWithDesign() {
   return { campaignId: id, designId: campaign!.posterDesigns[0].id };
 }
 
+/** Every stored poster of alice's campaigns, sorted by id. */
+async function storedPosters() {
+  const stored = [];
+  for (const campaign of await campaigns.findAllByOwner(UserId.from("alice"))) {
+    const ids = await campaignPosters.listPosterIds(campaign.id);
+    for (const id of ids) {
+      const poster = await posters.findById(id);
+      stored.push({ id, designId: poster!.designId });
+    }
+  }
+  return stored.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** The posters' ids, sorted. */
+function sortedIds(generated: { id: string }[]) {
+  return generated.map(({ id }) => id).sort();
+}
+
 beforeEach(async () => {
+  const { db } = testDb;
+  await insertUser(db, "alice");
+  await insertUser(db, "bob");
   sessions = new FakeSessionProvider("alice");
-  campaigns = new InMemoryCampaignRepository();
-  posters = new InMemoryPosterRepository();
+  campaigns = new DrizzleCampaignRepository(db, new FakeBlobStore());
+  posters = new DrizzlePosterRepository(db);
+  campaignPosters = new DrizzleCampaignPosterLookup(db);
   scanTargets = new InMemoryScanTargetCopy();
   campaignService = new CampaignService(
     sessions,
     campaigns,
-    new InMemoryCampaignPosterLookup(),
+    campaignPosters,
     scanTargets,
   );
   service = new PosterService(
@@ -72,8 +102,8 @@ describe("generatePosters", () => {
       expect(PosterId.parse(poster.id)).toBe(poster.id);
       expect(poster.scanUrl).toBe(`${BASE_URL}/redirect/${poster.id}`);
     }
-    expect(posters.posters).toEqual(
-      generated.map(({ id }) => ({ id, designId })),
+    expect(await storedPosters()).toEqual(
+      sortedIds(generated).map((id) => ({ id, designId })),
     );
   });
 
@@ -95,8 +125,8 @@ describe("generatePosters", () => {
     const generated = await service.generatePosters(campaignId, designId, 2);
 
     expect(generated).toHaveLength(2);
-    expect(posters.posters.map(({ id }) => id)).toEqual(
-      generated.map(({ id }) => id),
+    expect((await storedPosters()).map(({ id }) => id)).toEqual(
+      sortedIds(generated),
     );
     expect(error).toHaveBeenCalled();
     error.mockRestore();
@@ -120,7 +150,7 @@ describe("generatePosters", () => {
       await expect(
         service.generatePosters(campaignId, designId, count),
       ).rejects.toThrow(ValidationError);
-      expect(posters.posters).toEqual([]);
+      expect(await storedPosters()).toEqual([]);
     },
   );
 
@@ -129,7 +159,7 @@ describe("generatePosters", () => {
     await expect(
       service.generatePosters(campaignId, designId, 1),
     ).rejects.toThrow(NotFoundError);
-    expect(posters.posters).toEqual([]);
+    expect(await storedPosters()).toEqual([]);
   });
 
   it("throws NotFoundError for a design of a different campaign", async () => {
@@ -137,7 +167,7 @@ describe("generatePosters", () => {
     await expect(
       service.generatePosters(campaignId, other.designId, 1),
     ).rejects.toThrow(NotFoundError);
-    expect(posters.posters).toEqual([]);
+    expect(await storedPosters()).toEqual([]);
   });
 
   it.each([
@@ -181,6 +211,6 @@ describe("when signed out", () => {
     await expect(
       service.generatePosters("not-a-uuid", "not-a-uuid", -1),
     ).rejects.toThrow(NotAuthenticatedError);
-    expect(posters.posters).toEqual([]);
+    expect(await storedPosters()).toEqual([]);
   });
 });

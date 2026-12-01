@@ -4,43 +4,71 @@ import { NotAuthenticatedError } from "@application/errors/NotAuthenticatedError
 import { ScanTargetCopyError } from "@application/errors/ScanTargetCopyError";
 import { CampaignService } from "@application/services/CampaignService";
 import { PosterDesignService } from "@application/services/PosterDesignService";
+import { PosterService } from "@application/services/PosterService";
 import { CampaignId } from "@domain/campaign/CampaignId";
 import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
+import { DrizzleCampaignPosterLookup } from "@infrastructure/repositories/DrizzleCampaignPosterLookup";
+import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleCampaignRepository";
+import { DrizzlePosterRepository } from "@infrastructure/repositories/DrizzlePosterRepository";
 
+import { FakeBlobStore } from "../support/FakeBlobStore";
 import { makePdf } from "../support/pdfs";
+import { setUpTestDb } from "../support/pglite";
+import { insertUser } from "../support/seeding";
 import { FakeSessionProvider } from "./fakes/FakeSessionProvider";
-import { InMemoryCampaignPosterLookup } from "./fakes/InMemoryCampaignPosterLookup";
-import { InMemoryCampaignRepository } from "./fakes/InMemoryCampaignRepository";
 import { InMemoryScanTargetCopy } from "./fakes/InMemoryScanTargetCopy";
 
 const fields = { name: "Campaign", target: "https://example.com/" };
 
+const testDb = setUpTestDb();
+
 let sessions: FakeSessionProvider;
-let campaigns: InMemoryCampaignRepository;
-let campaignPosters: InMemoryCampaignPosterLookup;
+let images: FakeBlobStore;
+let campaigns: DrizzleCampaignRepository;
 let scanTargets: InMemoryScanTargetCopy;
 let service: CampaignService;
 
-beforeEach(() => {
+beforeEach(async () => {
+  const { db } = testDb;
+  await insertUser(db, "alice");
+  await insertUser(db, "bob");
   sessions = new FakeSessionProvider("alice");
-  campaigns = new InMemoryCampaignRepository();
-  campaignPosters = new InMemoryCampaignPosterLookup();
+  images = new FakeBlobStore();
+  campaigns = new DrizzleCampaignRepository(db, images);
   scanTargets = new InMemoryScanTargetCopy();
   service = new CampaignService(
     sessions,
     campaigns,
-    campaignPosters,
+    new DrizzleCampaignPosterLookup(db),
     scanTargets,
   );
 });
 
-/** Adds `count` posters to the campaign, returning their ids. */
-function addPosters(campaignId: string, count: number): PosterId[] {
-  const ids = Array.from({ length: count }, () => PosterId.generate());
-  campaignPosters.add(CampaignId.parse(campaignId)!, ...ids);
-  return ids;
+/** Adds a design with `count` posters to the campaign, returning their ids. */
+async function addPosters(campaignId: string, count: number) {
+  await new PosterDesignService(sessions, campaigns).createPosterDesign(
+    campaignId,
+    {
+      image: new Blob([await makePdf()], { type: "application/pdf" }),
+      qrPlacement: { x: 10, y: 20, size: 15, rotation: 45 },
+    },
+  );
+  const designs = (await service.getMyCampaign(campaignId))!.posterDesigns;
+  const posters = new PosterService(
+    sessions,
+    campaigns,
+    new DrizzlePosterRepository(testDb.db),
+    scanTargets,
+    "https://www.postertrace.app",
+  );
+  const generated = await posters.generatePosters(
+    campaignId,
+    designs.at(-1)!.id,
+    count,
+  );
+  return generated.map(({ id }) => PosterId.from(id));
 }
 
 describe("createCampaign", () => {
@@ -57,16 +85,16 @@ describe("createCampaign", () => {
       target: "https://example.com/summer",
       posterDesigns: [],
     });
-    expect(campaigns.campaigns).toMatchObject([
-      { id: dto.id, ownerId: "alice", name: "Summer" },
-    ]);
+    expect(await service.listMyCampaigns()).toEqual([dto]);
+    sessions.signInAs("bob");
+    expect(await service.listMyCampaigns()).toEqual([]);
   });
 
   it("rejects an invalid target without storing anything", async () => {
     await expect(
       service.createCampaign({ name: "Bad", target: "not a url" }),
     ).rejects.toThrow(ValidationError);
-    expect(campaigns.campaigns).toEqual([]);
+    expect(await service.listMyCampaigns()).toEqual([]);
   });
 });
 
@@ -135,7 +163,7 @@ describe("updateCampaign", () => {
     expect(campaign?.posterDesigns).toEqual([
       { id: expect.any(String), qrPlacement },
     ]);
-    expect(campaigns.images.size).toBe(1);
+    expect(images.blobs.size).toBe(1);
     expect(
       await designs.getMyPosterDesignImage(campaign!.posterDesigns[0].id),
     ).not.toBeNull();
@@ -162,26 +190,24 @@ describe("updateCampaign", () => {
 
   it("copies a changed target to every poster of the campaign, for the scan redirect", async () => {
     const { id } = await service.createCampaign(fields);
-    const ids = [...addPosters(id, 2), ...addPosters(id, 1)];
+    const ids = [...(await addPosters(id, 2)), ...(await addPosters(id, 1))];
     const other = await service.createCampaign(fields);
-    const otherIds = addPosters(other.id, 1);
+    const [otherId] = await addPosters(other.id, 1);
 
     await service.updateCampaign(id, {
       ...fields,
       target: "https://example.com/new",
     });
 
-    expect(Object.fromEntries(scanTargets.targets)).toEqual(
-      Object.fromEntries(
-        ids.map((posterId) => [posterId, "https://example.com/new"]),
-      ),
-    );
-    expect(scanTargets.targets.has(otherIds[0])).toBe(false);
+    for (const posterId of ids) {
+      expect(scanTargets.targets.get(posterId)).toBe("https://example.com/new");
+    }
+    expect(scanTargets.targets.get(otherId)).toBe(fields.target);
   });
 
   it("repairs a copy a failure left behind when the campaign is saved again", async () => {
     const { id } = await service.createCampaign(fields);
-    const [posterId] = addPosters(id, 1);
+    const [posterId] = await addPosters(id, 1);
     const changed = { ...fields, target: "https://example.com/new" };
     scanTargets.fail = true;
     await expect(service.updateCampaign(id, changed)).rejects.toThrow();
@@ -194,7 +220,7 @@ describe("updateCampaign", () => {
 
   it("throws ScanTargetCopyError if the copy fails, having saved the campaign", async () => {
     const { id } = await service.createCampaign(fields);
-    addPosters(id, 1);
+    await addPosters(id, 1);
     scanTargets.fail = true;
 
     await expect(

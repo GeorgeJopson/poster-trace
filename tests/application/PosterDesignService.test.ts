@@ -8,10 +8,14 @@ import { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
 
+import { DrizzleCampaignPosterLookup } from "@infrastructure/repositories/DrizzleCampaignPosterLookup";
+import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleCampaignRepository";
+
+import { FakeBlobStore } from "../support/FakeBlobStore";
 import { makePdf } from "../support/pdfs";
+import { setUpTestDb } from "../support/pglite";
+import { insertUser } from "../support/seeding";
 import { FakeSessionProvider } from "./fakes/FakeSessionProvider";
-import { InMemoryCampaignPosterLookup } from "./fakes/InMemoryCampaignPosterLookup";
-import { InMemoryCampaignRepository } from "./fakes/InMemoryCampaignRepository";
 import { InMemoryScanTargetCopy } from "./fakes/InMemoryScanTargetCopy";
 
 const qrPlacement = { x: 10, y: 20, size: 15, rotation: 45 };
@@ -23,20 +27,26 @@ function image(type = "application/pdf", content: BlobPart = a4Pdf) {
   return new Blob([content], { type });
 }
 
+const testDb = setUpTestDb();
+
 let sessions: FakeSessionProvider;
-let campaigns: InMemoryCampaignRepository;
+let images: FakeBlobStore;
 let campaignService: CampaignService;
 let service: PosterDesignService;
 let campaignId: string;
 
 beforeEach(async () => {
   a4Pdf ??= await makePdf(1);
+  const { db } = testDb;
+  await insertUser(db, "alice");
+  await insertUser(db, "bob");
   sessions = new FakeSessionProvider("alice");
-  campaigns = new InMemoryCampaignRepository();
+  images = new FakeBlobStore();
+  const campaigns = new DrizzleCampaignRepository(db, images);
   campaignService = new CampaignService(
     sessions,
     campaigns,
-    new InMemoryCampaignPosterLookup(),
+    new DrizzleCampaignPosterLookup(db),
     new InMemoryScanTargetCopy(),
   );
   service = new PosterDesignService(sessions, campaigns);
@@ -109,7 +119,7 @@ describe("createPosterDesign", () => {
     await expect(service.createPosterDesign(campaignId, input)).rejects.toThrow(
       ValidationError,
     );
-    expect(campaigns.images.size).toBe(0);
+    expect(images.blobs.size).toBe(0);
     expect(
       (await campaignService.getMyCampaign(campaignId))?.posterDesigns,
     ).toEqual([]);
@@ -124,7 +134,7 @@ describe("createPosterDesign", () => {
     ).rejects.toThrow(
       new ValidationError("The PDF must have exactly one page."),
     );
-    expect(campaigns.images.size).toBe(0);
+    expect(images.blobs.size).toBe(0);
   });
 
   it("rejects a PDF that isn't portrait A4", async () => {
@@ -136,7 +146,7 @@ describe("createPosterDesign", () => {
     ).rejects.toThrow(
       new ValidationError("The PDF's page must be portrait A4 (210 x 297 mm)."),
     );
-    expect(campaigns.images.size).toBe(0);
+    expect(images.blobs.size).toBe(0);
   });
 
   it("rejects a PDF that can't be read", async () => {
@@ -176,7 +186,7 @@ describe("createPosterDesign", () => {
     await expect(
       service.createPosterDesign(campaignId, { image: image(), qrPlacement }),
     ).rejects.toThrow(NotFoundError);
-    expect(campaigns.images.size).toBe(0);
+    expect(images.blobs.size).toBe(0);
   });
 
   it("throws NotFoundError for a non-UUID or unknown campaign id", async () => {
@@ -234,6 +244,6 @@ describe("when signed out", () => {
     await expect(service.getMyPosterDesignImage("not-a-uuid")).rejects.toThrow(
       NotAuthenticatedError,
     );
-    expect(campaigns.images.size).toBe(0);
+    expect(images.blobs.size).toBe(0);
   });
 });

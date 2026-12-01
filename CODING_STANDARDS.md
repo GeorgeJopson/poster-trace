@@ -18,7 +18,7 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 - **Ids** are branded strings. `as XxxId` appears only inside that id's own `generate` / `from` / `parse`. Ids that come from URLs go through `parse`, which returns `null` for anything that isn't a UUID.
 - **Entities** have two factories. `create` builds a new entity and generates its id. `restore` rebuilds a stored entity and generates nothing; only repositories call it. `Poster`'s `create` is called `generate`, the glossary's word for making posters.
 - **Repositories** take and return entities, never Drizzle rows. They store the ids the domain generated, never read the session, and take an explicit `ownerId` for owner-facing reads (see ADR-0005).
-- **Aggregate changes are persisted with `save`**, which writes the whole aggregate: `CampaignRepository.save` (see ADR-0012) and `PosterRepository.save` (see ADR-0018). A new mutation needs no repository method, but the in-memory fakes must keep matching the Drizzle repositories' `save` rules.
+- **Aggregate changes are persisted with `save`**, which writes the whole aggregate: `CampaignRepository.save` (see ADR-0012) and `PosterRepository.save` (see ADR-0018). A new mutation needs no repository method.
 
 ## Application
 
@@ -31,8 +31,6 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 ## Infrastructure
 
 - **Nothing connects at import time.** `next build` imports these modules without credentials.
-- **`tests/application/fakes/` mirror the Drizzle repositories' behaviour**, including what they _don't_ write. Change both together.
-- **Fakes of read-side lookups are stubs**, filled with the rows a test wants (e.g. `InMemoryPosterAnalyticsLookup`). They don't re-implement the Drizzle query over other fakes; the query is tested once, against the database, in `tests/infrastructure/db/`.
 
 ## Presentation
 
@@ -44,6 +42,8 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 
 ## Tests
 
-- **Test at the layer boundaries**, in `tests/<layer>/`. Construct the class under test directly with fakes for its constructor arguments. Tests never use `di/`.
+- **Test at the layer boundaries**, in `tests/<layer>/`. Construct the class under test directly, passing its constructor arguments yourself. Tests never use `di/`.
+- **Service tests use the real Drizzle repositories and lookups, on PGlite** (`setUpTestDb()` in `tests/support/pglite.ts`, ADR-0023). Don't write in-memory fakes of them; only Better Auth and Netlify Blobs are faked. Set data up through the services under test, or `tests/support/seeding.ts` for what they can't reach: users (Better Auth is faked), scans (only the edge function records them), `created_at` (stamped by the database), and a stored design when the test isn't about campaigns.
+- **`tests/infrastructure/db/` is the authority on Postgres behaviour**: it runs against real Postgres (`npm run test:db`), so test each query's edge cases there.
 - **Presentation is covered by end-to-end tests** in `tests/e2e/`. Find elements by role and label, not by CSS classes.
 - **Pure helpers**, in `src/utils/` or beside the component that uses them, with logic worth checking on its own (e.g. `drawPosterPdf`, `scanSeries`) may also get unit tests in `tests/presentation/`.

@@ -1,30 +1,52 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { RegistrationService } from "@application/services/RegistrationService";
-import { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
 import { AlreadyRegisteredError } from "@domain/poster/AlreadyRegisteredError";
 import { Poster } from "@domain/poster/Poster";
 import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
 import { ValidationError } from "@domain/shared/ValidationError";
+import { UserId } from "@domain/user/UserId";
+import { registration } from "@infrastructure/db/schema";
+import { DrizzlePosterRepository } from "@infrastructure/repositories/DrizzlePosterRepository";
 
-import { InMemoryPosterRepository } from "./fakes/InMemoryPosterRepository";
+import { setUpTestDb } from "../support/pglite";
+import { insertDesign, insertUser } from "../support/seeding";
 
 const now = new Date("2026-11-09T12:00:00Z");
 const location = { latitude: 51.5, longitude: -0.12 };
 
-let posters: InMemoryPosterRepository;
+const testDb = setUpTestDb();
+
+let posters: DrizzlePosterRepository;
 let service: RegistrationService;
 
-beforeEach(() => {
-  posters = new InMemoryPosterRepository();
+beforeEach(async () => {
+  await insertUser(testDb.db, "alice");
+  posters = new DrizzlePosterRepository(testDb.db);
   service = new RegistrationService(posters, () => now);
 });
 
 async function storedPoster() {
-  const [poster] = Poster.generate(PosterDesignId.generate(), 1);
+  const designId = await insertDesign(testDb.db, UserId.from("alice"));
+  const [poster] = Poster.generate(designId, 1);
   await posters.save([poster]);
   return poster;
+}
+
+/** The poster's stored registration as plain values, or null. */
+async function storedRegistration(posterId: PosterId) {
+  const stored = (await posters.findById(posterId))?.registration;
+  if (!stored) return null;
+  const { posterName, registeredAt, location } = stored;
+  return {
+    posterName: posterName.value,
+    registeredAt,
+    location: location && {
+      latitude: location.latitude,
+      longitude: location.longitude,
+    },
+  };
 }
 
 describe("register", () => {
@@ -33,14 +55,11 @@ describe("register", () => {
 
     await service.register(poster.id, "Gentle Swamp", location);
 
-    expect(posters.registrations).toEqual([
-      {
-        posterId: poster.id,
-        posterName: "Gentle Swamp",
-        registeredAt: now,
-        location,
-      },
-    ]);
+    expect(await storedRegistration(poster.id)).toEqual({
+      posterName: "Gentle Swamp",
+      registeredAt: now,
+      location,
+    });
   });
 
   it("stores a registration without a location", async () => {
@@ -48,9 +67,9 @@ describe("register", () => {
 
     await service.register(poster.id, "Gentle Swamp", null);
 
-    expect(posters.registrations).toEqual([
-      expect.objectContaining({ posterId: poster.id, location: null }),
-    ]);
+    expect(await storedRegistration(poster.id)).toMatchObject({
+      location: null,
+    });
   });
 
   it("rejects a second registration and keeps the first", async () => {
@@ -60,9 +79,10 @@ describe("register", () => {
     await expect(
       service.register(poster.id, "Quiet Harbour", null),
     ).rejects.toThrow(AlreadyRegisteredError);
-    expect(posters.registrations).toEqual([
-      expect.objectContaining({ posterName: "Gentle Swamp", location }),
-    ]);
+    expect(await storedRegistration(poster.id)).toMatchObject({
+      posterName: "Gentle Swamp",
+      location,
+    });
   });
 
   it.each([
@@ -72,7 +92,8 @@ describe("register", () => {
     await expect(
       service.register(posterId(), "Gentle Swamp", null),
     ).rejects.toThrow(NotFoundError);
-    expect(posters.registrations).toEqual([]);
+    // An unknown poster has no read path, so check the table itself.
+    expect(await testDb.db.select().from(registration)).toEqual([]);
   });
 });
 
@@ -82,7 +103,9 @@ describe("register's checks", () => {
 
     await service.register(poster.id, "  Gentle Swamp \n", null);
 
-    expect(posters.registrations[0].posterName).toBe("Gentle Swamp");
+    expect(await storedRegistration(poster.id)).toMatchObject({
+      posterName: "Gentle Swamp",
+    });
   });
 
   it.each([
@@ -94,7 +117,7 @@ describe("register's checks", () => {
     await expect(
       service.register(poster.id, posterName, invalid),
     ).rejects.toThrow(ValidationError);
-    expect(posters.registrations).toEqual([]);
+    expect(await storedRegistration(poster.id)).toBeNull();
   });
 });
 

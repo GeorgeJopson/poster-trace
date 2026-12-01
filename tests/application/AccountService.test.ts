@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { AccountDeletionRefusedError } from "@application/errors/AccountDeletionRefusedError";
@@ -6,31 +7,43 @@ import { AccountService } from "@application/services/AccountService";
 import { CampaignService } from "@application/services/CampaignService";
 import { PosterDesignService } from "@application/services/PosterDesignService";
 import { UserId } from "@domain/user/UserId";
+import { user } from "@infrastructure/db/schema";
+import { DrizzleCampaignPosterLookup } from "@infrastructure/repositories/DrizzleCampaignPosterLookup";
+import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleCampaignRepository";
+import { DrizzleUserRepository } from "@infrastructure/repositories/DrizzleUserRepository";
 
+import { FakeBlobStore } from "../support/FakeBlobStore";
 import { makePdf } from "../support/pdfs";
+import { setUpTestDb } from "../support/pglite";
+import { insertUser } from "../support/seeding";
 import { FakeAccountGateway } from "./fakes/FakeAccountGateway";
 import { FakeSessionProvider } from "./fakes/FakeSessionProvider";
-import { InMemoryCampaignPosterLookup } from "./fakes/InMemoryCampaignPosterLookup";
-import { InMemoryCampaignRepository } from "./fakes/InMemoryCampaignRepository";
 import { InMemoryScanTargetCopy } from "./fakes/InMemoryScanTargetCopy";
-import { InMemoryUserRepository } from "./fakes/InMemoryUserRepository";
+
+const testDb = setUpTestDb();
 
 let sessions: FakeSessionProvider;
-let users: InMemoryUserRepository;
-let campaigns: InMemoryCampaignRepository;
+let images: FakeBlobStore;
+let campaigns: DrizzleCampaignRepository;
 let gateway: FakeAccountGateway;
 let service: AccountService;
 
-beforeEach(() => {
+beforeEach(async () => {
+  const { db } = testDb;
+  await insertUser(db, "alice", "Alice", "alice@example.com");
   sessions = new FakeSessionProvider("alice");
-  users = new InMemoryUserRepository();
-  users.add("alice", "Alice", "alice@example.com");
-  campaigns = new InMemoryCampaignRepository();
-  // Deleting the user cascades to their campaigns and designs.
+  images = new FakeBlobStore();
+  campaigns = new DrizzleCampaignRepository(db, images);
+  // Better Auth deletes the user row, which cascades to their campaigns and
+  // designs.
   gateway = new FakeAccountGateway(() =>
-    campaigns.deleteAllByOwner(UserId.from("alice")),
+    db.delete(user).where(eq(user.id, "alice")),
   );
-  service = new AccountService(sessions, users, gateway);
+  service = new AccountService(
+    sessions,
+    new DrizzleUserRepository(db),
+    gateway,
+  );
 });
 
 /** Gives the signed-in user a campaign with `count` designs. */
@@ -38,7 +51,7 @@ async function addDesigns(count: number) {
   const campaignService = new CampaignService(
     sessions,
     campaigns,
-    new InMemoryCampaignPosterLookup(),
+    new DrizzleCampaignPosterLookup(testDb.db),
     new InMemoryScanTargetCopy(),
   );
   const designService = new PosterDesignService(sessions, campaigns);
@@ -83,7 +96,7 @@ describe("deleteAccount", () => {
     expect(gateway.deleteCount).toBe(1);
     expect(await campaigns.findAllByOwner(UserId.from("alice"))).toEqual([]);
     // Images nothing points to are deleted later (ADR-0013).
-    expect(campaigns.images.size).toBe(2);
+    expect(images.blobs.size).toBe(2);
   });
 
   it("keeps the account if the delete is refused", async () => {

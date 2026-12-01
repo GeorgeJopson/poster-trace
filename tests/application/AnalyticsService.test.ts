@@ -1,95 +1,137 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { NotAuthenticatedError } from "@application/errors/NotAuthenticatedError";
+import type { PosterAnalyticsLookup } from "@application/ports/PosterAnalyticsLookup";
 import { AnalyticsService } from "@application/services/AnalyticsService";
 import { CampaignService } from "@application/services/CampaignService";
 import { PosterDesignService } from "@application/services/PosterDesignService";
+import { PosterService } from "@application/services/PosterService";
+import { RegistrationService } from "@application/services/RegistrationService";
 import { CampaignId } from "@domain/campaign/CampaignId";
-import { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
 import { PosterId } from "@domain/poster/PosterId";
-import { PosterName } from "@domain/poster/PosterName";
-import { RegistrationLocation } from "@domain/poster/RegistrationLocation";
 import { NotFoundError } from "@domain/shared/NotFoundError";
+import { DrizzleCampaignPosterLookup } from "@infrastructure/repositories/DrizzleCampaignPosterLookup";
+import { DrizzleCampaignRepository } from "@infrastructure/repositories/DrizzleCampaignRepository";
+import { DrizzlePosterAnalyticsLookup } from "@infrastructure/repositories/DrizzlePosterAnalyticsLookup";
+import { DrizzlePosterRepository } from "@infrastructure/repositories/DrizzlePosterRepository";
 
+import { FakeBlobStore } from "../support/FakeBlobStore";
 import { makePdf } from "../support/pdfs";
+import { setUpTestDb } from "../support/pglite";
+import {
+  insertScans,
+  insertUser,
+  setCampaignCreatedAt,
+} from "../support/seeding";
 import { FakeSessionProvider } from "./fakes/FakeSessionProvider";
-import { InMemoryCampaignPosterLookup } from "./fakes/InMemoryCampaignPosterLookup";
-import { InMemoryCampaignRepository } from "./fakes/InMemoryCampaignRepository";
 import { InMemoryScanTargetCopy } from "./fakes/InMemoryScanTargetCopy";
-import { InMemoryPosterAnalyticsLookup } from "./fakes/InMemoryPosterAnalyticsLookup";
 
 const { TOP_POSTER_COUNT } = AnalyticsService;
 const qrPlacement = { x: 10, y: 20, size: 15, rotation: 45 };
 const createdAt = new Date("2026-11-02T09:41:07.000Z");
 let now: Date;
 
+const testDb = setUpTestDb();
+
 let sessions: FakeSessionProvider;
-let campaigns: InMemoryCampaignRepository;
-let posterAnalytics: InMemoryPosterAnalyticsLookup;
-/** The campaign each design added by `addCampaign` belongs to. */
-let campaignOfDesign: Map<string, CampaignId>;
+let campaigns: DrizzleCampaignRepository;
+let posterAnalytics: PosterAnalyticsLookup;
+/** The campaign each design added by `addCampaign` or `addDesign` belongs to. */
+let campaignOfDesign: Map<string, string>;
 let campaignService: CampaignService;
+let posterService: PosterService;
+let registrationService: RegistrationService;
 let service: AnalyticsService;
 
-/** A campaign of the signed-in user with `designCount` designs. */
+/** Adds a design to the campaign, returning its id. */
+async function addDesign(campaignId: string) {
+  await new PosterDesignService(sessions, campaigns).createPosterDesign(
+    campaignId,
+    {
+      image: new Blob([await makePdf()], { type: "application/pdf" }),
+      qrPlacement,
+    },
+  );
+  const campaign = await campaignService.getMyCampaign(campaignId);
+  const designId = campaign!.posterDesigns.at(-1)!.id;
+  campaignOfDesign.set(designId, campaignId);
+  return designId;
+}
+
+/** A campaign of the signed-in user, created at `createdAt`, with `designCount` designs. */
 async function addCampaign(designCount: number) {
   const { id } = await campaignService.createCampaign({
     name: "Campaign",
     target: "https://example.com/",
   });
-  posterAnalytics.setCreatedAt(CampaignId.from(id), createdAt);
-  const designs = new PosterDesignService(sessions, campaigns);
-  for (let i = 0; i < designCount; i++) {
-    await designs.createPosterDesign(id, {
-      image: new Blob([await makePdf()], { type: "application/pdf" }),
-      qrPlacement,
-    });
-  }
-  const campaign = await campaignService.getMyCampaign(id);
-  const designIds = campaign!.posterDesigns.map((design) => design.id);
-  for (const designId of designIds) {
-    campaignOfDesign.set(designId, CampaignId.from(id));
-  }
+  await setCampaignCreatedAt(testDb.db, CampaignId.from(id), createdAt);
+  const designIds = [];
+  for (let i = 0; i < designCount; i++) designIds.push(await addDesign(id));
   return { campaignId: id, designIds };
 }
 
 /** A location at the given point. */
 function at(latitude: number, longitude: number) {
-  return RegistrationLocation.create({ latitude, longitude });
+  return { latitude, longitude };
 }
 
 /**
- * Adds a poster of the design with `scanCount` scans to its campaign's
- * analytics, registered with `posterName` and `location` if a poster name is
- * given.
+ * Generates a poster of the design with `scanCount` scans, all on the day the
+ * campaign began, registered with `posterName` and `location` if a poster
+ * name is given.
  */
 async function addPoster(
   designId: string,
   scanCount: number,
   posterName?: string,
-  location: RegistrationLocation | null = null,
+  location: { latitude: number; longitude: number } | null = null,
 ) {
-  const posterId = PosterId.generate();
-  posterAnalytics.add(campaignOfDesign.get(designId)!, {
-    posterId,
-    designId: PosterDesignId.from(designId),
-    posterName: posterName === undefined ? null : PosterName.create(posterName),
-    location: posterName === undefined ? null : location,
-    scanCount,
-  });
-  return posterId;
+  const [{ id }] = await posterService.generatePosters(
+    campaignOfDesign.get(designId)!,
+    designId,
+    1,
+  );
+  if (posterName !== undefined) {
+    await registrationService.register(id, posterName, location);
+  }
+  await addScans(id, ...Array<string>(scanCount).fill(createdAt.toISOString()));
+  return id;
 }
 
-beforeEach(() => {
+/** Records a scan of the poster at each of the ISO times. */
+async function addScans(posterId: string, ...times: string[]) {
+  await insertScans(
+    testDb.db,
+    PosterId.from(posterId),
+    ...times.map((time) => new Date(time)),
+  );
+}
+
+beforeEach(async () => {
+  const { db } = testDb;
+  await insertUser(db, "alice");
+  await insertUser(db, "bob");
   sessions = new FakeSessionProvider("alice");
-  campaigns = new InMemoryCampaignRepository();
-  posterAnalytics = new InMemoryPosterAnalyticsLookup();
+  campaigns = new DrizzleCampaignRepository(db, new FakeBlobStore());
+  posterAnalytics = new DrizzlePosterAnalyticsLookup(db);
   campaignOfDesign = new Map();
+  const scanTargets = new InMemoryScanTargetCopy();
   campaignService = new CampaignService(
     sessions,
     campaigns,
-    new InMemoryCampaignPosterLookup(),
-    new InMemoryScanTargetCopy(),
+    new DrizzleCampaignPosterLookup(db),
+    scanTargets,
+  );
+  posterService = new PosterService(
+    sessions,
+    campaigns,
+    new DrizzlePosterRepository(db),
+    scanTargets,
+    "https://www.postertrace.app",
+  );
+  registrationService = new RegistrationService(
+    new DrizzlePosterRepository(db),
+    () => now,
   );
   now = new Date("2026-11-05T15:00:00.000Z");
   service = new AnalyticsService(
@@ -111,18 +153,12 @@ describe("getCampaignAnalytics", () => {
   it("gives each UTC day from the campaign's start day through today, with each design's scans on each day", async () => {
     const { campaignId, designIds } = await addCampaign(3);
     const [first, , third] = designIds;
-    await addPoster(first, 3);
-    const id = CampaignId.from(campaignId);
-    posterAnalytics.addDailyScans(id, {
-      designId: PosterDesignId.from(first),
-      day: "2026-11-03",
-      scanCount: 2,
-    });
-    posterAnalytics.addDailyScans(id, {
-      designId: PosterDesignId.from(third),
-      day: "2026-11-05",
-      scanCount: 1,
-    });
+    await addScans(
+      await addPoster(first, 0),
+      "2026-11-03T00:00:00.000Z",
+      "2026-11-03T23:59:59.999Z",
+    );
+    await addScans(await addPoster(third, 0), "2026-11-05T14:59:59.999Z");
 
     expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
       kind: "posters",
@@ -139,12 +175,10 @@ describe("getCampaignAnalytics", () => {
 
   it("leaves out scans dated after today", async () => {
     const { campaignId, designIds } = await addCampaign(1);
-    await addPoster(designIds[0], 1);
-    posterAnalytics.addDailyScans(CampaignId.from(campaignId), {
-      designId: PosterDesignId.from(designIds[0]),
-      day: "2026-11-06",
-      scanCount: 1,
-    });
+    await addScans(
+      await addPoster(designIds[0], 0),
+      "2026-11-06T00:00:00.000Z",
+    );
 
     expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
       scansOverTime: { dailyScansByDesign: [[0, 0, 0, 0]] },
@@ -154,7 +188,8 @@ describe("getCampaignAnalytics", () => {
   it("splits days at midnight UTC", async () => {
     const { campaignId, designIds } = await addCampaign(1);
     await addPoster(designIds[0], 0);
-    posterAnalytics.setCreatedAt(
+    await setCampaignCreatedAt(
+      testDb.db,
       CampaignId.from(campaignId),
       new Date("2026-11-02T23:59:59.999Z"),
     );
@@ -257,21 +292,32 @@ describe("getCampaignAnalytics", () => {
   it("leaves out posters of designs the campaign didn't have when it was loaded", async () => {
     const { campaignId, designIds } = await addCampaign(1);
     await addPoster(designIds[0], 1, "Station", at(51.5, -0.12));
-    posterAnalytics.add(CampaignId.from(campaignId), {
-      posterId: PosterId.generate(),
-      designId: PosterDesignId.generate(),
-      posterName: PosterName.create("Corner café"),
-      location: at(51.6, -0.1),
-      scanCount: 4,
-    });
-    posterAnalytics.addDailyScans(CampaignId.from(campaignId), {
-      designId: PosterDesignId.generate(),
-      day: "2026-11-03",
-      scanCount: 4,
-    });
+    // A design, with a scanned poster, added after the service loads the
+    // campaign but before it reads the posters.
+    const lookup = posterAnalytics;
+    service = new AnalyticsService(
+      sessions,
+      campaigns,
+      {
+        async summarisePosters(id) {
+          const late = await addDesign(campaignId);
+          const poster = await addPoster(
+            late,
+            0,
+            "Corner café",
+            at(51.6, -0.1),
+          );
+          await addScans(poster, ...Array(4).fill("2026-11-03T12:00:00.000Z"));
+          return lookup.summarisePosters(id);
+        },
+        countDailyScans: (id) => lookup.countDailyScans(id),
+      },
+      () => now,
+    );
 
     expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
-      scansOverTime: { dailyScansByDesign: [[0, 0, 0, 0]] },
+      // Station's one scan, on the day the campaign began.
+      scansOverTime: { dailyScansByDesign: [[1, 0, 0, 0]] },
       topPosters: [{ posterName: "Station", scanCount: 1 }],
       scanMap: { maxScanCount: 1, unmappedPosterCount: 0, posterCount: 1 },
     });
