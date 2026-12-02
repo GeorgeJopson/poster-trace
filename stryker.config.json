@@ -3,6 +3,8 @@
   "packageManager": "npm",
   "testRunner": "vitest",
   "coverageAnalysis": "perTest",
+  "concurrency": "50%",
+  "timeoutMS": 30000,
   "reporters": ["html", "clear-text", "progress"],
   "mutate": ["{domain,application}/**/*.ts", "!**/*.d.ts"],
   "incremental": true
