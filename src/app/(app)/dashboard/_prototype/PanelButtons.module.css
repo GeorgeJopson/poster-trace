@@ -1,5 +1,11 @@
 /* Border and hover come from DashedButton.module.css. */
 
+/* Still wrapper that tracks the hover; the button inside lifts. */
+.hoverArea {
+  display: flex;
+  flex-direction: column;
+}
+
 .dashedRegister {
   display: flex;
   align-items: center;

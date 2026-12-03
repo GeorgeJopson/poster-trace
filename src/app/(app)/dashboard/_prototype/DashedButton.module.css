@@ -1,20 +1,27 @@
 /* PROTOTYPE — the dashed button style, as one class shared by every dashed
    control on the page (the "+" poster, New poster campaign, Register a
    poster, Share with helpers), so they all have the same dashes. A candidate
-   for a real Button variant. Transparent, so it sits on any background; every
-   one takes the same pale green fill on hover. */
+   for a real Button variant.
+
+   Slightly see-through white, so it blends into white, grey and yellow
+   alike. On hover it turns more solid and casts a shadow; the lift itself
+   is a spring (useLift in springs.ts). */
 .dashed {
+  --dashed-background: rgb(255 255 255 / 0.65);
+
   border: 2px dashed var(--color-green-700);
-  background: transparent;
+  background: var(--dashed-background);
   color: var(--color-green-950);
   cursor: pointer;
   transition:
     background-color 150ms,
-    border-color 150ms;
+    border-color 150ms,
+    box-shadow 150ms;
 }
 
 .dashed:hover,
 .dashed:focus-visible {
   border-color: var(--color-green-900);
-  background: var(--color-green-100);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--shadow-elevation-medium);
 }
