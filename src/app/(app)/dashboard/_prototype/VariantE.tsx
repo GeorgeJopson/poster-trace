@@ -57,11 +57,7 @@ export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
       </section>
 
       <div className={styles.twoColumns}>
-        <section aria-labelledby="organising">
-          <h2 id="organising" className={styles.kicker}>
-            I&apos;m organising
-          </h2>
-
+        <section aria-label="Your campaigns">
           <ul className={styles.list}>
             {campaigns.map((campaign) => {
               const designs = campaign.posterDesigns.slice(0, 3);
@@ -110,16 +106,10 @@ export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
                         href={routeNames.campaign(campaign.id)}
                         className={styles.action}
                       >
-                        Add design
+                        Make posters
                       </Link>
                       {hasDesigns ? (
                         <>
-                          <Link
-                            href={routeNames.campaign(campaign.id)}
-                            className={styles.action}
-                          >
-                            Print posters
-                          </Link>
                           <Link
                             href={routeNames.register}
                             className={styles.action}
@@ -137,13 +127,7 @@ export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
                         <>
                           <span
                             className={styles.actionDisabled}
-                            title="Add a poster design first"
-                          >
-                            Print posters
-                          </span>
-                          <span
-                            className={styles.actionDisabled}
-                            title="Print some posters first"
+                            title="Make some posters first"
                           >
                             Register
                           </span>
