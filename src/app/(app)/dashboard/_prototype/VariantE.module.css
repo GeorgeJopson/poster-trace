@@ -1,5 +1,5 @@
 .wrapper {
-  padding-block: 32px 96px;
+  padding-block: 32px;
   display: flex;
   flex-direction: column;
   gap: 40px;
@@ -203,7 +203,7 @@
   width: 100%;
   box-shadow: none;
   /* .dashed's see-through white, which .card's solid white would override. */
-  background: var(--dashed-background);
+  background: var(--dashed-rest);
   font: inherit;
   text-align: left;
 }

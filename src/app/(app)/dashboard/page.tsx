@@ -23,11 +23,10 @@ export default async function DashboardPage({
   const raw = (await searchParams).variant;
   const variant = typeof raw === "string" ? raw.toUpperCase() : "A";
   const data = { campaigns, sampleScanUrl };
-  const chosen = DASHBOARD_VARIANTS.find((v) => v.key === variant);
 
   return (
     <CentralColumn>
-      {chosen && chosen.key !== "A" ? (
+      {variant === "RO" ? (
         <VariantE {...data} />
       ) : (
         <div className={styles.wrapper}>

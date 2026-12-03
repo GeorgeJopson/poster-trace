@@ -5,7 +5,7 @@
   display: inline-block;
   align-self: flex-start;
   padding: 4px 12px;
-  rotate: -2deg;
+  /* The tilt is set inline: fixed, or random per page load. */
   border-radius: 4px;
   background: var(--color-yellow-300);
   color: var(--color-green-950);
@@ -15,11 +15,6 @@
   letter-spacing: normal;
   text-transform: none;
   box-shadow: var(--shadow-elevation-low);
-}
-
-/* Tilts the other way, for a second sticker near the first. */
-.tiltRight {
-  rotate: 1.5deg;
 }
 
 .small {

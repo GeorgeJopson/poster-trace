@@ -10,6 +10,7 @@ import { routeNames } from "@/routeNames";
 import { RegisterButton, ShareButton } from "./PanelButtons";
 import styles from "./RegisterPanel.module.css";
 import sticker from "./Sticker.module.css";
+import type { StickerTilts } from "./VariantE";
 
 function registerUrl() {
   return `${window.location.origin}${routeNames.register}`;
@@ -32,10 +33,14 @@ function RegisterQr() {
   );
 }
 
-export default function RegisterPanel() {
+export default function RegisterPanel({ tilts }: { tilts: StickerTilts }) {
   return (
     <section className={styles.panel} aria-labelledby="putting-up">
-      <h2 id="putting-up" className={`${sticker.sticker} ${styles.tab}`}>
+      <h2
+        id="putting-up"
+        className={`${sticker.sticker} ${styles.tab}`}
+        style={{ rotate: `${tilts.panel}deg` }}
+      >
         I&apos;m putting posters up
       </h2>
       <RegisterButton />
@@ -45,7 +50,8 @@ export default function RegisterPanel() {
 
       <div className={styles.helpers}>
         <p
-          className={`${sticker.sticker} ${sticker.small} ${sticker.tiltRight}`}
+          className={`${sticker.sticker} ${sticker.small}`}
+          style={{ rotate: `${tilts.helpers}deg` }}
         >
           Got helpers?
         </p>
