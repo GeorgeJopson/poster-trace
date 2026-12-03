@@ -124,14 +124,6 @@
   text-decoration: none;
 }
 
-/* Solid white, unlike the other dashed buttons, so it hides the preview it
-   overlaps. Doubled class to beat .dashed's backgrounds. */
-.addThumb.addThumb,
-.addThumb.addThumb:hover,
-.addThumb.addThumb:focus-visible {
-  background: white;
-}
-
 .body {
   flex: 1;
   min-width: 0;
