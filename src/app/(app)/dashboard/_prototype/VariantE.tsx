@@ -42,10 +42,7 @@ export default function VariantE({
 }: VariantProps & { panel: RegisterPanelLayout }) {
   return (
     <div className={styles.wrapper}>
-      <section aria-labelledby="how-it-works">
-        <h2 id="how-it-works" className={styles.sectionTitle}>
-          How it works
-        </h2>
+      <section aria-label="How it works">
         <ol className={styles.steps}>
           {STEPS.map((step) => (
             <li key={step.n} className={styles.step}>
@@ -171,11 +168,8 @@ export default function VariantE({
                     type="button"
                     className={`${styles.card} ${styles.newCard}`}
                   >
-                    <span className={styles.fan}>
-                      <span className={`${styles.fanItem} ${styles.addThumb}`}>
-                        +
-                      </span>
-                    </span>
+                    {/* Empty, so the title lines up with the campaign names. */}
+                    <span className={styles.fan} aria-hidden />
                     <span className={styles.body}>
                       <span className={styles.name}>New poster campaign</span>
                       <span className={styles.target}>

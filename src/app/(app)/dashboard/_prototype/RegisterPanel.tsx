@@ -1,7 +1,7 @@
 "use client";
 // PROTOTYPE — the "I'm putting posters up" panel, in three layouts:
-//   share:  side panel stretched to the campaigns' height, with a Share button
-//   qr:     side panel stretched to the campaigns' height, with a QR code
+//   share:  side panel with a Share button
+//   qr:     side panel with a QR code
 //           helpers scan to open the register page on their phone
 //   banner: a full-width strip above the campaigns, with a Share button
 import Link from "next/link";

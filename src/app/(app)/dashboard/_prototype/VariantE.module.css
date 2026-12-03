@@ -5,13 +5,6 @@
   gap: 40px;
 }
 
-.sectionTitle {
-  font-family: var(--font-bungee), sans-serif;
-  font-size: 1.75rem;
-  color: var(--color-green-950);
-  margin-bottom: 16px;
-}
-
 .kicker {
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -67,8 +60,7 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   gap: 32px;
-  /* The register panel stretches to the campaigns' height. */
-  align-items: stretch;
+  align-items: start;
 }
 
 @media (--tablet-and-down) {
@@ -246,9 +238,4 @@
 .newCard:hover,
 .newCard:focus-visible {
   background: var(--color-green-50);
-}
-
-.newCard .addThumb {
-  margin-left: 0;
-  rotate: -4deg;
 }
