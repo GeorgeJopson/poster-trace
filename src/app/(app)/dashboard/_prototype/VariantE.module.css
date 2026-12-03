@@ -147,7 +147,13 @@
   flex-shrink: 0;
 }
 
+/* Holds the name link, so screen readers can jump between campaigns. */
+.nameHeading {
+  font: inherit;
+}
+
 .name {
+  display: block;
   font-family: var(--font-bungee), sans-serif;
   font-size: 1.25rem;
   color: var(--color-green-950);

@@ -19,7 +19,9 @@ const AnimatedLink = animated(Link);
 
 /** Each slot's tilt at rest, and how much further it tilts on hover. */
 const REST = [-8, 2, 10, 14];
-const SPREAD = [-6, 0, 6, 0];
+const SPREAD = [-6, 0, 6];
+/** The "+" poster always tips outwards on hover, wherever it lands. */
+const PLUS_SPREAD = 6;
 
 export default function CampaignItem({
   campaign,
@@ -39,7 +41,9 @@ export default function CampaignItem({
   const [springs] = useSprings(
     plusIndex + 1,
     (i) => ({
-      rotate: REST[i] + (cardActive ? SPREAD[i] : 0),
+      rotate:
+        REST[i] +
+        (cardActive ? (i === plusIndex && i > 0 ? PLUS_SPREAD : SPREAD[i]) : 0),
       y: i === plusIndex && plusActive ? -6 : 0,
       config: SMOOTH,
       immediate: reduced,
@@ -68,7 +72,7 @@ export default function CampaignItem({
                 height={79}
                 posterDesign={design}
                 scanUrl={sampleScanUrl}
-                aria-label=""
+                aria-label={campaign.name}
               />
             </animated.div>
           </div>
@@ -90,13 +94,15 @@ export default function CampaignItem({
 
       <div className={styles.body}>
         <div className={styles.nameRow}>
-          <Link
-            href={routeNames.campaign(campaign.id)}
-            className={styles.name}
-            title={campaign.name}
-          >
-            {campaign.name}
-          </Link>
+          <h3 className={styles.nameHeading}>
+            <Link
+              href={routeNames.campaign(campaign.id)}
+              className={styles.name}
+              title={campaign.name}
+            >
+              {campaign.name}
+            </Link>
+          </h3>
           <EditCampaignDialog campaign={campaign} />
         </div>
         <p className={styles.target}>{campaign.target}</p>

@@ -22,10 +22,14 @@ test("creates campaigns, listed on the dashboard in creation order", async ({
 
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("main").getByRole("heading", { level: 2 }),
+    page
+      .getByRole("region", { name: "Your campaigns" })
+      .getByRole("heading", { level: 3 }),
   ).toHaveText(names);
 
-  await page.getByRole("link", { name: "Second campaign" }).click();
+  await page
+    .getByRole("link", { name: "Second campaign", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Second campaign" }),
   ).toBeVisible();
