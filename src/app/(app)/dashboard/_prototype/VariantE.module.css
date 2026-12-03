@@ -63,13 +63,12 @@
   .twoColumns {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Helpers on a phone want the register panel first. */
-  .twoColumns > :last-child {
-    order: -1;
-  }
 }
 
 .list {
+  /* The card's own width drives the narrow-card styles below, so they
+     kick in whenever the column is tight, not at one screen size. */
+  container-type: inline-size;
   list-style: none;
   padding: 0;
   display: flex;
@@ -139,6 +138,15 @@
   gap: 8px;
 }
 
+/* The name gives way so the gear always fits. */
+.nameRow > :first-child {
+  min-width: 0;
+}
+
+.nameRow > :last-child {
+  flex-shrink: 0;
+}
+
 .name {
   font-family: var(--font-bungee), sans-serif;
   font-size: 1.25rem;
@@ -154,32 +162,24 @@
   white-space: nowrap;
 }
 
-/* Minimal text actions, separated by thin dividers. */
+/* Minimal text actions, spaced apart with no dividers, so they wrap
+   cleanly on narrow cards. */
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
   margin-top: 8px;
 }
 
 .action,
 .actionDisabled {
-  padding: 2px 12px;
+  padding: 2px 0;
   font-weight: 700;
   font-size: 0.875rem;
   text-decoration: none;
   white-space: nowrap;
-}
-
-.action:first-child,
-.actionDisabled:first-child {
-  padding-left: 0;
-}
-
-.action + .action,
-.action + .actionDisabled,
-.actionDisabled + .actionDisabled {
-  border-left: 1px solid var(--color-border);
 }
 
 .action {
@@ -206,4 +206,17 @@
   background: var(--dashed-rest);
   font: inherit;
   text-align: left;
+}
+
+/* ---------- Narrow cards (under 480px) ----------
+   Laptop sizes never get here, so they look the same. */
+
+/* Long names end in "…" on one line, so the posters stay the main way to
+   tell campaigns apart; hovering the name shows it in full. */
+@container (width < 480px) {
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

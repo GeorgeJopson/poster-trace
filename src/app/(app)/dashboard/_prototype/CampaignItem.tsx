@@ -90,7 +90,11 @@ export default function CampaignItem({
 
       <div className={styles.body}>
         <div className={styles.nameRow}>
-          <Link href={routeNames.campaign(campaign.id)} className={styles.name}>
+          <Link
+            href={routeNames.campaign(campaign.id)}
+            className={styles.name}
+            title={campaign.name}
+          >
             {campaign.name}
           </Link>
           <EditCampaignDialog campaign={campaign} />
