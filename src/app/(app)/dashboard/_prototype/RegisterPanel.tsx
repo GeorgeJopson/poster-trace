@@ -1,28 +1,19 @@
 "use client";
-// PROTOTYPE — the "I'm putting posters up" panel, in three layouts:
-//   share:  side panel stretched to the campaigns' height, with a Share button
-//   qr:     side panel stretched to the campaigns' height, with a QR code
-//           helpers scan to open the register page on their phone
-//   banner: a full-width strip above the campaigns, with a Share button
-import Link from "next/link";
-import QRCode from "qrcode";
-import { useEffect, useState } from "react";
+// PROTOTYPE — the "I'm putting posters up" panel: Register a poster, plus a
+// Share with helpers button (the share menu on phones, copy link elsewhere).
+// Uses the app's existing Button styles.
+import { useState } from "react";
 
+import Button from "@/components/Button";
 import { routeNames } from "@/routeNames";
 
 import styles from "./RegisterPanel.module.css";
-
-export type RegisterPanelLayout = "share" | "qr" | "banner";
-
-function registerUrl() {
-  return `${window.location.origin}${routeNames.register}`;
-}
 
 function ShareButton() {
   const [copied, setCopied] = useState(false);
 
   async function share() {
-    const url = registerUrl();
+    const url = `${window.location.origin}${routeNames.register}`;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -41,100 +32,34 @@ function ShareButton() {
   }
 
   return (
-    <button type="button" className={styles.shareButton} onClick={share}>
-      <span aria-hidden>{copied ? "✓" : "🔗"}</span>
-      {copied ? "Link copied" : "Share with helpers"}
-    </button>
-  );
-}
-
-function RegisterQr() {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    QRCode.toDataURL(registerUrl(), { margin: 1, width: 320 }).then(setSrc);
-  }, []);
-  return (
-    <div className={styles.qr}>
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="QR code for the register page" />
-      ) : (
-        <div className={styles.qrPlaceholder} />
-      )}
-    </div>
-  );
-}
-
-function RegisterButton({ compact = false }: { compact?: boolean }) {
-  return (
-    <Link
-      href={routeNames.register}
-      className={compact ? styles.bigButtonCompact : styles.bigButton}
-    >
-      <span className={styles.bigIcon} aria-hidden>
-        📷
+    <Button variant="outline" fontSize="1rem" type="button" onClick={share}>
+      <span className={styles.buttonLabel}>
+        {copied ? "✓ Link copied" : "🔗 Share with helpers"}
       </span>
-      Register a poster
-    </Link>
+    </Button>
   );
 }
 
-export default function RegisterPanel({
-  layout,
-}: {
-  layout: RegisterPanelLayout;
-}) {
-  if (layout === "banner") {
-    return (
-      <section className={styles.banner} aria-labelledby="putting-up">
-        <div className={styles.bannerMain}>
-          <h2 id="putting-up" className={styles.kicker}>
-            I&apos;m putting posters up
-          </h2>
-          <RegisterButton compact />
-        </div>
-        <div className={styles.bannerShare}>
-          <p className={styles.helperTitle}>Got helpers?</p>
-          <p className={styles.helperText}>
-            They don&apos;t need an account. Send them the link and they can
-            register posters as they put them up.
-          </p>
-          <ShareButton />
-        </div>
-      </section>
-    );
-  }
-
+export default function RegisterPanel() {
   return (
     <section className={styles.panel} aria-labelledby="putting-up">
       <h2 id="putting-up" className={styles.kicker}>
         I&apos;m putting posters up
       </h2>
-      <RegisterButton />
+      <Button variant="filled" fontSize="1.25rem" href={routeNames.register}>
+        <span className={styles.registerLabel}>📷 Register a poster</span>
+      </Button>
       <p className={styles.helperText}>
         Scan the QR code on a poster you&apos;ve just put up to log where it is.
       </p>
 
       <div className={styles.helpers}>
         <p className={styles.helperTitle}>Got helpers?</p>
-        {layout === "qr" ? (
-          <>
-            <p className={styles.helperText}>
-              They don&apos;t need an account. Have them scan this to start
-              registering posters on their phone.
-            </p>
-            <RegisterQr />
-            <ShareButton />
-          </>
-        ) : (
-          <>
-            <p className={styles.helperText}>
-              They don&apos;t need an account. Send them the link and they can
-              register posters as they put them up.
-            </p>
-            <ShareButton />
-          </>
-        )}
+        <p className={styles.helperText}>
+          They don&apos;t need an account. Send them the link and they can
+          register posters as they put them up.
+        </p>
+        <ShareButton />
       </div>
     </section>
   );

@@ -1,83 +1,16 @@
+/* Campaigns beside the register panel; on narrow screens the panel drops
+   below the campaigns. */
 .wrapper {
   padding-block: 32px 96px;
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.sectionTitle {
-  font-family: var(--font-bungee), sans-serif;
-  font-size: 1.75rem;
-  color: var(--color-green-950);
-  margin-bottom: 16px;
-}
-
-.kicker {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--color-green-700);
-  margin-bottom: 12px;
-}
-
-/* ---------- How it works ---------- */
-
-.steps {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
-  gap: 20px;
-}
-
-.step {
-  display: flex;
-  gap: 12px;
-  align-items: start;
-}
-
-.badge {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--color-green-700);
-  color: white;
-  font-family: var(--font-bungee), sans-serif;
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.stepTitle {
-  font-weight: 800;
-  color: var(--color-green-950);
-}
-
-.stepText {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-}
-
-/* ---------- Layout ---------- */
-
-.twoColumns {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   gap: 32px;
-  /* The register panel stretches to the campaigns' height. */
-  align-items: stretch;
+  align-items: start;
 }
 
 @media (--tablet-and-down) {
-  .twoColumns {
+  .wrapper {
     grid-template-columns: minmax(0, 1fr);
-  }
-  /* Helpers on a phone want the register panel first. */
-  .twoColumns > :last-child {
-    order: -1;
   }
 }
 
@@ -101,44 +34,68 @@
   box-shadow: var(--shadow-elevation-low);
 }
 
+/* ---------- Poster previews ---------- */
+
 /* Fixed width, room for three previews and the "+" poster, so every
    campaign's name starts at the same place however many designs it has. */
 .fan {
+  --thumb-width: 56px;
+  --overlap: 16px;
   flex-shrink: 0;
-  width: 200px;
+  width: calc(4 * var(--thumb-width) - 2 * var(--overlap) + 8px);
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 8px 0 8px 16px;
+  padding-block: 8px;
+}
+
+.previews {
+  display: flex;
+  align-items: center;
 }
 
 .fanItem {
-  width: 56px;
+  width: var(--thumb-width);
   height: 79px;
-  margin-left: -16px;
+  flex-shrink: 0;
   transition:
     rotate 150ms,
     translate 150ms;
 }
 
-.fanItem:nth-child(1) {
-  rotate: -8deg;
+.previews .fanItem + .fanItem {
+  margin-left: calc(-1 * var(--overlap));
 }
-.fanItem:nth-child(2) {
-  rotate: 2deg;
+
+.previews .fanItem:nth-child(1) {
+  rotate: -6deg;
 }
-.fanItem:nth-child(3) {
-  rotate: 10deg;
+.previews .fanItem:nth-child(2) {
+  rotate: 3deg;
 }
-.fanItem:nth-child(4) {
+.previews .fanItem:nth-child(3) {
+  rotate: 9deg;
+}
+
+.card:hover .previews .fanItem:nth-child(1) {
+  rotate: -10deg;
+}
+.card:hover .previews .fanItem:nth-child(3) {
   rotate: 14deg;
 }
 
-.card:hover .fanItem:nth-child(1) {
-  rotate: -14deg;
+/* "+" straight after the last preview. */
+.left .addThumb {
+  margin-left: 8px;
 }
-.card:hover .fanItem:nth-child(3) {
-  rotate: 16deg;
+
+/* "+" pinned to the right edge, lining up down the list. */
+.plusEnd {
+  justify-content: space-between;
+}
+
+/* "+" pinned to the left, previews after it. */
+.plusStart {
+  gap: 12px;
 }
 
 .addThumb {
@@ -158,12 +115,15 @@
   translate: 0 -4px;
 }
 
+/* ---------- Card text ---------- */
+
 .body {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  container-type: inline-size;
 }
 
 .nameRow {
@@ -188,11 +148,14 @@
   white-space: nowrap;
 }
 
-/* Minimal text actions, separated by thin dividers. */
+/* ---------- Actions ----------
+   One row of four when they fit, otherwise a 2 x 2 grid, so they never wrap
+   into a ragged row. Dividers sit between columns only. */
+
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  row-gap: 6px;
   margin-top: 8px;
 }
 
@@ -205,15 +168,23 @@
   white-space: nowrap;
 }
 
-.action:first-child,
-.actionDisabled:first-child {
+.actions > :first-child {
   padding-left: 0;
 }
 
-.action + .action,
-.action + .actionDisabled,
-.actionDisabled + .actionDisabled {
+.actions > :not(:first-child) {
   border-left: 1px solid var(--color-border);
+}
+
+@container (width < 380px) {
+  .actions {
+    grid-template-columns: repeat(2, max-content);
+  }
+
+  .actions > :nth-child(odd) {
+    padding-left: 0;
+    border-left: none;
+  }
 }
 
 .action {
@@ -235,12 +206,12 @@
 
 .newCard {
   width: 100%;
-  box-shadow: none;
   font: inherit;
   text-align: left;
   cursor: pointer;
   background: transparent;
   border: 2px dashed var(--color-green-700);
+  box-shadow: none;
 }
 
 .newCard:hover,
@@ -248,7 +219,25 @@
   background: var(--color-green-50);
 }
 
-.newCard .addThumb {
-  margin-left: 0;
-  rotate: -4deg;
+/* A plain round "+" (not a poster: there are no designs to add to yet),
+   in the same fixed-width area so the name lines up with the campaigns'. */
+.newIcon {
+  flex-shrink: 0;
+  width: calc(4 * 56px - 2 * 16px + 8px);
+  display: flex;
+  align-items: center;
+
+  &::before {
+    content: "+";
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-green-700);
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+  }
 }
