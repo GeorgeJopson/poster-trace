@@ -9,9 +9,10 @@ import { routeNames } from "@/routeNames";
 import CreateCampaignDialog from "../_components/CreateCampaignDialog";
 import EditCampaignDialog from "../campaign/[campaignId]/_components/EditCampaignDialog/EditCampaignDialog";
 import dashed from "./DashedButton.module.css";
+import sticker from "./Sticker.module.css";
 import styles from "./VariantE.module.css";
 import type { ButtonStyle } from "./PanelButtons";
-import RegisterPanel from "./RegisterPanel";
+import RegisterPanel, { type PanelHeadings } from "./RegisterPanel";
 import type { VariantProps } from "./types";
 
 const STEPS = [
@@ -37,15 +38,49 @@ const STEPS = [
   },
 ];
 
+/** How the steps strip is labelled: no label (S2T), or one of the L variants. */
+export type StepsLabel = "kicker" | "rule" | "sticker" | "side";
+
+const LABEL_CLASS: Record<StepsLabel, string> = {
+  kicker: styles.labelKicker,
+  rule: styles.labelRule,
+  sticker: `${sticker.sticker} ${styles.labelSticker}`,
+  side: styles.labelSide,
+};
+
 export default function VariantE({
   campaigns,
   sampleScanUrl,
   buttons,
   stretch = false,
-}: VariantProps & { buttons: ButtonStyle; stretch?: boolean }) {
+  label,
+  headings,
+}: VariantProps & {
+  buttons: ButtonStyle;
+  stretch?: boolean;
+  label?: StepsLabel;
+  headings?: PanelHeadings;
+}) {
   return (
     <div className={styles.wrapper}>
-      <section aria-label="How it works">
+      <section
+        aria-labelledby={label ? "how-it-works" : undefined}
+        aria-label={label ? undefined : "How it works"}
+        className={label === "side" ? styles.stepsBeside : undefined}
+      >
+        {label ? (
+          <h2 id="how-it-works" className={LABEL_CLASS[label]}>
+            {label === "side" ? (
+              <>
+                How it
+                <br />
+                works
+              </>
+            ) : (
+              "How it works"
+            )}
+          </h2>
+        ) : null}
         <ol className={styles.steps}>
           {STEPS.map((step) => (
             <li key={step.n} className={styles.step}>
@@ -183,7 +218,11 @@ export default function VariantE({
             </li>
           </ul>
         </section>
-        <RegisterPanel buttons={buttons} stretch={stretch} />
+        <RegisterPanel
+          buttons={buttons}
+          stretch={stretch}
+          headings={headings}
+        />
       </div>
     </div>
   );

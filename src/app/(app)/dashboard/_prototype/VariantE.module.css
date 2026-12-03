@@ -54,6 +54,77 @@
   color: var(--color-text-muted);
 }
 
+/* ---------- "How it works" labels (L1–L4) ---------- */
+
+/* L1: small green caps above the steps. */
+.labelKicker {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-green-700);
+  margin-bottom: 12px;
+}
+
+/* L2: the same caps sitting on a thin line that runs across the page. */
+.labelRule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-green-700);
+  margin-bottom: 16px;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+}
+
+/* L3: the shared sticker (Sticker.module.css), with room below it. */
+.labelSticker {
+  margin-bottom: 16px;
+}
+
+/* L4: Bungee label in its own column to the left of step 1. */
+.stepsBeside {
+  display: flex;
+  align-items: start;
+  gap: 24px;
+
+  & > .steps {
+    flex: 1;
+  }
+}
+
+.labelSide {
+  flex-shrink: 0;
+  padding-right: 24px;
+  border-right: 2px solid var(--color-green-700);
+  font-family: var(--font-bungee), sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-green-800);
+}
+
+@media (--tablet-and-down) {
+  .stepsBeside {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .labelSide {
+    padding-right: 0;
+    border-right: none;
+  }
+}
+
 /* ---------- Layout ---------- */
 
 .twoColumns {
@@ -147,6 +218,17 @@
   translate: 0 -4px;
 }
 
+/* A pale fill so the "+" poster reads as a sheet and hides the preview it
+   overlaps. Doubled class to beat .dashed's transparent background. */
+.addThumb.addThumb {
+  background: var(--color-green-50);
+}
+
+.addThumb.addThumb:hover,
+.addThumb.addThumb:focus-visible {
+  background: var(--color-green-100);
+}
+
 .body {
   flex: 1;
   min-width: 0;
@@ -229,4 +311,19 @@
   background: transparent;
   font: inherit;
   text-align: left;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    translate 150ms,
+    box-shadow 150ms;
+}
+
+/* A bright, lifted hover instead of the shared faint tint. Doubled class to
+   beat .dashed:hover. */
+.newCard.newCard:hover,
+.newCard.newCard:focus-visible {
+  background: var(--color-green-200);
+  border-color: var(--color-green-800);
+  translate: 0 -2px;
+  box-shadow: var(--shadow-elevation-medium);
 }

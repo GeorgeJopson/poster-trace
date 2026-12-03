@@ -1,0 +1,34 @@
+/* PROTOTYPE — the tilted "sticker" label, like a label slapped on a poster.
+   Shared by the steps label (L3) and the panel heading experiments (H1–H4).
+   Candidate for a real component alongside the dashed button. */
+.sticker {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 12px;
+  rotate: -2deg;
+  border-radius: 4px;
+  background: var(--color-yellow-300);
+  color: var(--color-green-950);
+  font-family: var(--font-bungee), sans-serif;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: var(--shadow-elevation-low);
+}
+
+/* Tilts the other way, for a second sticker near the first. */
+.tiltRight {
+  rotate: 1.5deg;
+}
+
+.small {
+  font-size: 0.8rem;
+  padding: 3px 10px;
+}
+
+/* Green with white text, for stickers on a yellow background. */
+.green {
+  background: var(--color-green-700);
+  color: white;
+}

@@ -9,6 +9,7 @@ import { routeNames } from "@/routeNames";
 
 import { type ButtonStyle, RegisterButton, ShareButton } from "./PanelButtons";
 import styles from "./RegisterPanel.module.css";
+import sticker from "./Sticker.module.css";
 
 function registerUrl() {
   return `${window.location.origin}${routeNames.register}`;
@@ -31,20 +32,48 @@ function RegisterQr() {
   );
 }
 
+/**
+ * How the two headings look. Unset: the S2T caps kicker and bold title.
+ * - yellow: both are yellow stickers, like the steps label (L3)
+ * - green: both are green stickers, to stand out on the yellow panel
+ * - tab: the main sticker hangs over the panel's top edge
+ * - mixed: the main heading is a sticker, "Got helpers?" stays plain
+ */
+export type PanelHeadings = "yellow" | "green" | "tab" | "mixed";
+
+const MAIN_HEADING: Record<PanelHeadings, string> = {
+  yellow: sticker.sticker,
+  green: `${sticker.sticker} ${sticker.green}`,
+  tab: `${sticker.sticker} ${styles.tab}`,
+  mixed: sticker.sticker,
+};
+
+const HELPERS_HEADING: Record<PanelHeadings, string> = {
+  yellow: `${sticker.sticker} ${sticker.small} ${sticker.tiltRight}`,
+  green: `${sticker.sticker} ${sticker.green} ${sticker.small} ${sticker.tiltRight}`,
+  tab: `${sticker.sticker} ${sticker.small} ${sticker.tiltRight}`,
+  mixed: styles.helperTitle,
+};
+
 export default function RegisterPanel({
   buttons,
   stretch = false,
+  headings,
 }: {
   buttons: ButtonStyle;
   /** Fill the column's height, with the content kept at the top. */
   stretch?: boolean;
+  headings?: PanelHeadings;
 }) {
   return (
     <section
       className={`${styles.panel} ${stretch ? styles.stretch : ""}`}
       aria-labelledby="putting-up"
     >
-      <h2 id="putting-up" className={styles.kicker}>
+      <h2
+        id="putting-up"
+        className={headings ? MAIN_HEADING[headings] : styles.kicker}
+      >
         I&apos;m putting posters up
       </h2>
       <RegisterButton variant={buttons} />
@@ -53,7 +82,11 @@ export default function RegisterPanel({
       </p>
 
       <div className={styles.helpers}>
-        <p className={styles.helperTitle}>Got helpers?</p>
+        <p
+          className={headings ? HELPERS_HEADING[headings] : styles.helperTitle}
+        >
+          Got helpers?
+        </p>
         <p className={styles.helperText}>
           They don&apos;t need an account. Have them scan this to start
           registering posters on their phone.

@@ -59,3 +59,9 @@
   align-self: stretch;
   justify-content: flex-start;
 }
+
+/* H3: the heading sticker hangs over the panel's top edge, like tape. */
+.tab {
+  margin-top: -32px;
+  margin-bottom: 4px;
+}

@@ -28,7 +28,13 @@ export default async function DashboardPage({
   return (
     <CentralColumn>
       {chosen?.buttons ? (
-        <VariantE {...data} buttons={chosen.buttons} stretch={chosen.stretch} />
+        <VariantE
+          {...data}
+          buttons={chosen.buttons}
+          stretch={chosen.stretch}
+          label={chosen.label}
+          headings={chosen.headings}
+        />
       ) : (
         <div className={styles.wrapper}>
           <div className={styles.gridWrapper}>
