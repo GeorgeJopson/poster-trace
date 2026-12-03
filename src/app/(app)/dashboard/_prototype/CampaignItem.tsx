@@ -58,7 +58,7 @@ export default function CampaignItem({
   }
 
   return (
-    <li className={styles.card} {...cardHandlers}>
+    <li className={`${styles.card} ${styles.campaign}`} {...cardHandlers}>
       <div className={styles.fan}>
         {designs.map((design, i) => (
           <div key={design.id} className={styles.fanSlot}>

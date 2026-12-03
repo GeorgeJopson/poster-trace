@@ -220,3 +220,50 @@
     white-space: nowrap;
   }
 }
+
+/* ---------- One-column campaign cards (under 480px) ----------
+   The card stacks: name and gear, web address, posters centred, then the
+   actions spread across a footer under a thin rule. .body steps aside
+   (display: contents) so its children join the card's grid and the fan can
+   sit between them. */
+@container (width < 480px) {
+  .campaign {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "target" "fan" "actions";
+    align-items: stretch;
+    gap: 0;
+    padding: 16px 20px;
+  }
+
+  .campaign .body {
+    display: contents;
+  }
+
+  .campaign .nameRow {
+    grid-area: name;
+  }
+
+  .campaign .target {
+    grid-area: target;
+  }
+
+  .campaign .fan {
+    grid-area: fan;
+    width: auto;
+    margin-top: 12px;
+  }
+
+  .campaign .actions {
+    grid-area: actions;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-green-100);
+  }
+
+  /* The new-campaign card has no posters, so its spacer goes. */
+  .newCard .fan {
+    display: none;
+  }
+}
