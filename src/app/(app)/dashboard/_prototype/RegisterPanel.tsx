@@ -1,13 +1,13 @@
 "use client";
-// PROTOTYPE — the "I'm putting posters up" panel (E2 layout): Register a
-// poster, then "Got helpers?" with a QR code and a share button.
-// `buttons` picks a button style (see PanelButtons.tsx).
+// PROTOTYPE — the "I'm putting posters up" panel: a sticker heading hanging
+// off its top edge, Register a poster, then "Got helpers?" with a QR code and
+// a share button. Fills its column's height, content at the top.
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
 import { routeNames } from "@/routeNames";
 
-import { type ButtonStyle, RegisterButton, ShareButton } from "./PanelButtons";
+import { RegisterButton, ShareButton } from "./PanelButtons";
 import styles from "./RegisterPanel.module.css";
 import sticker from "./Sticker.module.css";
 
@@ -32,58 +32,20 @@ function RegisterQr() {
   );
 }
 
-/**
- * How the two headings look. Unset: the S2T caps kicker and bold title.
- * - yellow: both are yellow stickers, like the steps label (L3)
- * - green: both are green stickers, to stand out on the yellow panel
- * - tab: the main sticker hangs over the panel's top edge
- * - mixed: the main heading is a sticker, "Got helpers?" stays plain
- */
-export type PanelHeadings = "yellow" | "green" | "tab" | "mixed";
-
-const MAIN_HEADING: Record<PanelHeadings, string> = {
-  yellow: sticker.sticker,
-  green: `${sticker.sticker} ${sticker.green}`,
-  tab: `${sticker.sticker} ${styles.tab}`,
-  mixed: sticker.sticker,
-};
-
-const HELPERS_HEADING: Record<PanelHeadings, string> = {
-  yellow: `${sticker.sticker} ${sticker.small} ${sticker.tiltRight}`,
-  green: `${sticker.sticker} ${sticker.green} ${sticker.small} ${sticker.tiltRight}`,
-  tab: `${sticker.sticker} ${sticker.small} ${sticker.tiltRight}`,
-  mixed: styles.helperTitle,
-};
-
-export default function RegisterPanel({
-  buttons,
-  stretch = false,
-  headings,
-}: {
-  buttons: ButtonStyle;
-  /** Fill the column's height, with the content kept at the top. */
-  stretch?: boolean;
-  headings?: PanelHeadings;
-}) {
+export default function RegisterPanel() {
   return (
-    <section
-      className={`${styles.panel} ${stretch ? styles.stretch : ""}`}
-      aria-labelledby="putting-up"
-    >
-      <h2
-        id="putting-up"
-        className={headings ? MAIN_HEADING[headings] : styles.kicker}
-      >
+    <section className={styles.panel} aria-labelledby="putting-up">
+      <h2 id="putting-up" className={`${sticker.sticker} ${styles.tab}`}>
         I&apos;m putting posters up
       </h2>
-      <RegisterButton variant={buttons} />
+      <RegisterButton />
       <p className={styles.helperText}>
         Scan the QR code on a poster you&apos;ve just put up to log where it is.
       </p>
 
       <div className={styles.helpers}>
         <p
-          className={headings ? HELPERS_HEADING[headings] : styles.helperTitle}
+          className={`${sticker.sticker} ${sticker.small} ${sticker.tiltRight}`}
         >
           Got helpers?
         </p>
@@ -92,7 +54,7 @@ export default function RegisterPanel({
           registering posters on their phone.
         </p>
         <RegisterQr />
-        <ShareButton variant={buttons} />
+        <ShareButton />
       </div>
     </section>
   );

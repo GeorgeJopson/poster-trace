@@ -1,5 +1,5 @@
 /* PROTOTYPE — the tilted "sticker" label, like a label slapped on a poster.
-   Shared by the steps label (L3) and the panel heading experiments (H1–H4).
+   Shared by the steps label and the register panel headings.
    Candidate for a real component alongside the dashed button. */
 .sticker {
   display: inline-block;
@@ -25,10 +25,4 @@
 .small {
   font-size: 0.8rem;
   padding: 3px 10px;
-}
-
-/* Green with white text, for stickers on a yellow background. */
-.green {
-  background: var(--color-green-700);
-  color: white;
 }
