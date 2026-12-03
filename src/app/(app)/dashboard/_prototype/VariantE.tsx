@@ -9,7 +9,8 @@ import { routeNames } from "@/routeNames";
 import CreateCampaignDialog from "../_components/CreateCampaignDialog";
 import EditCampaignDialog from "../campaign/[campaignId]/_components/EditCampaignDialog/EditCampaignDialog";
 import styles from "./VariantE.module.css";
-import RegisterPanel, { type RegisterPanelLayout } from "./RegisterPanel";
+import type { ButtonStyle } from "./PanelButtons";
+import RegisterPanel from "./RegisterPanel";
 import type { VariantProps } from "./types";
 
 const STEPS = [
@@ -38,8 +39,9 @@ const STEPS = [
 export default function VariantE({
   campaigns,
   sampleScanUrl,
-  panel,
-}: VariantProps & { panel: RegisterPanelLayout }) {
+  buttons,
+  stretch = false,
+}: VariantProps & { buttons: ButtonStyle; stretch?: boolean }) {
   return (
     <div className={styles.wrapper}>
       <section aria-label="How it works">
@@ -58,9 +60,7 @@ export default function VariantE({
         </ol>
       </section>
 
-      {panel === "banner" && <RegisterPanel layout="banner" />}
-
-      <div className={panel === "banner" ? undefined : styles.twoColumns}>
+      <div className={styles.twoColumns}>
         <section aria-label="Your campaigns">
           <ul className={styles.list}>
             {campaigns.map((campaign) => {
@@ -182,7 +182,7 @@ export default function VariantE({
             </li>
           </ul>
         </section>
-        {panel !== "banner" && <RegisterPanel layout={panel} />}
+        <RegisterPanel buttons={buttons} stretch={stretch} />
       </div>
     </div>
   );

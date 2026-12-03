@@ -6,8 +6,6 @@
   color: var(--color-green-700);
 }
 
-/* ---------- Side panel (share / qr) ---------- */
-
 .panel {
   display: flex;
   flex-direction: column;
@@ -36,64 +34,6 @@
   font-size: 0.9rem;
 }
 
-.bigButton,
-.bigButtonCompact {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 12px;
-  background: var(--color-green-700);
-  color: white;
-  font-family: var(--font-bungee), sans-serif;
-  text-align: center;
-  text-decoration: none;
-}
-
-.bigButton {
-  flex-direction: column;
-  padding: 24px 16px;
-  font-size: 1.3rem;
-}
-
-.bigButtonCompact {
-  justify-content: center;
-  padding: 14px 24px;
-  font-size: 1.1rem;
-}
-
-.bigButton:hover,
-.bigButtonCompact:hover {
-  background: var(--color-green-800);
-}
-
-.bigIcon {
-  font-size: 2.5rem;
-}
-
-.bigButtonCompact .bigIcon {
-  font-size: 1.5rem;
-}
-
-.shareButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 2px solid var(--color-green-700);
-  background: white;
-  color: var(--color-green-800);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.shareButton:hover,
-.shareButton:focus-visible {
-  background: var(--color-green-50);
-}
-
 .qr {
   align-self: center;
   width: 160px;
@@ -114,41 +54,8 @@
   height: 100%;
 }
 
-/* ---------- Full-width banner ---------- */
-
-.banner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  padding: 24px;
-  border-radius: 16px;
-  background: var(--color-yellow-100);
-  box-shadow: var(--shadow-elevation-low);
-}
-
-@media (--tablet-and-down) {
-  .banner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.bannerMain,
-.bannerShare {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.bannerShare {
-  align-items: start;
-  padding-left: 32px;
-  border-left: 1px solid var(--color-yellow-300);
-}
-
-@media (--tablet-and-down) {
-  .bannerShare {
-    padding-left: 0;
-    border-left: none;
-  }
+/* Fills the column's height; content stays at the top. */
+.stretch {
+  align-self: stretch;
+  justify-content: flex-start;
 }
