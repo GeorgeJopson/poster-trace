@@ -26,9 +26,9 @@ export default async function DashboardPage({
 
   return (
     <CentralColumn>
-      {variant === "E1" && <VariantE {...data} fan="left" />}
-      {variant === "E2" && <VariantE {...data} fan="plusEnd" />}
-      {variant === "E3" && <VariantE {...data} fan="plusStart" />}
+      {variant === "E1" && <VariantE {...data} panel="share" />}
+      {variant === "E2" && <VariantE {...data} panel="qr" />}
+      {variant === "E3" && <VariantE {...data} panel="banner" />}
       {!["E1", "E2", "E3"].includes(variant) && (
         <div className={styles.wrapper}>
           <div className={styles.gridWrapper}>
