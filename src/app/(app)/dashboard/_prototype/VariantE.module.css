@@ -149,6 +149,8 @@
   background: var(--color-green-50);
 }
 
+/* Repeats .dashed:hover's fill, which the resting fill above would otherwise
+   override at equal specificity. */
 .addThumb.addThumb:hover,
 .addThumb.addThumb:focus-visible {
   background: var(--color-green-100);
@@ -243,12 +245,9 @@
     box-shadow 150ms;
 }
 
-/* A bright, lifted hover instead of the shared faint tint. Doubled class to
-   beat .dashed:hover. */
-.newCard.newCard:hover,
-.newCard.newCard:focus-visible {
-  background: var(--color-green-200);
-  border-color: var(--color-green-800);
+/* Lifts on hover; the fill comes from .dashed:hover. */
+.newCard:hover,
+.newCard:focus-visible {
   translate: 0 -2px;
   box-shadow: var(--shadow-elevation-medium);
 }
