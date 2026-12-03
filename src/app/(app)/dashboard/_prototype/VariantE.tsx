@@ -8,6 +8,7 @@ import { routeNames } from "@/routeNames";
 
 import CreateCampaignDialog from "../_components/CreateCampaignDialog";
 import EditCampaignDialog from "../campaign/[campaignId]/_components/EditCampaignDialog/EditCampaignDialog";
+import dashed from "./DashedButton.module.css";
 import styles from "./VariantE.module.css";
 import type { ButtonStyle } from "./PanelButtons";
 import RegisterPanel from "./RegisterPanel";
@@ -82,7 +83,7 @@ export default function VariantE({
                     ))}
                     <Link
                       href={routeNames.campaign(campaign.id)}
-                      className={`${styles.fanItem} ${styles.addThumb}`}
+                      className={`${styles.fanItem} ${styles.addThumb} ${dashed.dashed}`}
                       aria-label={`Add a poster design to ${campaign.name}`}
                       title="Add a poster design"
                     >
@@ -166,7 +167,7 @@ export default function VariantE({
                 trigger={
                   <button
                     type="button"
-                    className={`${styles.card} ${styles.newCard}`}
+                    className={`${styles.card} ${styles.newCard} ${dashed.dashed}`}
                   >
                     {/* Empty, so the title lines up with the campaign names. */}
                     <span className={styles.fan} aria-hidden />

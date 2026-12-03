@@ -15,8 +15,10 @@ export const DASHBOARD_VARIANTS: {
     buttons: "current",
     stretch: true,
   },
-  { key: "S1", name: "Buttons: app Button + arrow link", buttons: "brand" },
-  { key: "S2", name: "Buttons: dashed cards", buttons: "dashed" },
-  { key: "S3", name: "Buttons: paper posters", buttons: "poster" },
-  { key: "S4", name: "Buttons: dark stamp", buttons: "stamp" },
+  {
+    key: "S2T",
+    name: "Full height + dashed buttons",
+    buttons: "dashed",
+    stretch: true,
+  },
 ];

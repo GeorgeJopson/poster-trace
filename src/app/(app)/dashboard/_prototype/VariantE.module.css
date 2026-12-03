@@ -136,9 +136,7 @@
 .addThumb {
   display: grid;
   place-items: center;
-  border: 2px dashed var(--color-green-700);
   border-radius: 4px;
-  background: var(--color-green-50);
   color: var(--color-green-800);
   font-size: 1.5rem;
   font-weight: 800;
@@ -146,7 +144,6 @@
 }
 
 .addThumb:hover {
-  background: var(--color-green-100);
   translate: 0 -4px;
 }
 
@@ -228,14 +225,8 @@
 .newCard {
   width: 100%;
   box-shadow: none;
+  /* Overrides .card's white; .dashed:hover's tint still wins. */
+  background: transparent;
   font: inherit;
   text-align: left;
-  cursor: pointer;
-  background: transparent;
-  border: 2px dashed var(--color-green-700);
-}
-
-.newCard:hover,
-.newCard:focus-visible {
-  background: var(--color-green-50);
 }

@@ -1,0 +1,20 @@
+/* PROTOTYPE — the dashed button style, as one class shared by every dashed
+   control on the page (the "+" poster, New poster campaign, Register a
+   poster, Share with helpers), so they all have the same dashes. A candidate
+   for a real Button variant. Transparent, so it sits on any background; on
+   hover it takes a faint green tint rather than a solid fill. */
+.dashed {
+  border: 2px dashed var(--color-green-700);
+  background: transparent;
+  color: var(--color-green-950);
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+
+.dashed:hover,
+.dashed:focus-visible {
+  border-color: var(--color-green-900);
+  background: color-mix(in oklch, var(--color-green-700) 8%, transparent);
+}
