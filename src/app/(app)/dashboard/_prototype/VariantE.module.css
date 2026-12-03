@@ -67,14 +67,16 @@
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
   gap: 32px;
-  align-items: start;
+  /* The register panel stretches to the campaigns' height. */
+  align-items: stretch;
 }
 
 @media (--tablet-and-down) {
   .twoColumns {
     grid-template-columns: minmax(0, 1fr);
   }
-  .helper {
+  /* Helpers on a phone want the register panel first. */
+  .twoColumns > :last-child {
     order: -1;
   }
 }
@@ -99,11 +101,15 @@
   box-shadow: var(--shadow-elevation-low);
 }
 
+/* Fixed width, room for three previews and the "+" poster, so every
+   campaign's name starts at the same place however many designs it has. */
 .fan {
   flex-shrink: 0;
+  width: 200px;
   display: flex;
   align-items: center;
-  padding: 8px 4px 8px 12px;
+  justify-content: center;
+  padding: 8px 0 8px 16px;
 }
 
 .fanItem {
@@ -245,57 +251,4 @@
 .newCard .addThumb {
   margin-left: 0;
   rotate: -4deg;
-}
-
-/* ---------- Helper panel ---------- */
-
-.helper {
-  position: sticky;
-  top: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--color-yellow-100);
-  border: 1px solid var(--color-yellow-300);
-
-  .kicker {
-    margin-bottom: 0;
-  }
-}
-
-.bigButton {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 24px 16px;
-  border-radius: 12px;
-  background: var(--color-green-700);
-  color: white;
-  font-family: var(--font-bungee), sans-serif;
-  font-size: 1.3rem;
-  text-align: center;
-  text-decoration: none;
-}
-
-.bigButton:hover {
-  background: var(--color-green-800);
-}
-
-.bigIcon {
-  font-size: 2.5rem;
-}
-
-.helperText {
-  color: var(--color-yellow-950);
-  font-size: 0.9rem;
-}
-
-.shareLink {
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: white;
-  font-size: 0.85rem;
 }

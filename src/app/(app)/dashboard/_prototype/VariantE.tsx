@@ -9,6 +9,7 @@ import { routeNames } from "@/routeNames";
 import CreateCampaignDialog from "../_components/CreateCampaignDialog";
 import EditCampaignDialog from "../campaign/[campaignId]/_components/EditCampaignDialog/EditCampaignDialog";
 import styles from "./VariantE.module.css";
+import RegisterPanel, { type RegisterPanelLayout } from "./RegisterPanel";
 import type { VariantProps } from "./types";
 
 const STEPS = [
@@ -34,7 +35,11 @@ const STEPS = [
   },
 ];
 
-export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
+export default function VariantE({
+  campaigns,
+  sampleScanUrl,
+  panel,
+}: VariantProps & { panel: RegisterPanelLayout }) {
   return (
     <div className={styles.wrapper}>
       <section aria-labelledby="how-it-works">
@@ -56,7 +61,9 @@ export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
         </ol>
       </section>
 
-      <div className={styles.twoColumns}>
+      {panel === "banner" && <RegisterPanel layout="banner" />}
+
+      <div className={panel === "banner" ? undefined : styles.twoColumns}>
         <section aria-label="Your campaigns">
           <ul className={styles.list}>
             {campaigns.map((campaign) => {
@@ -106,10 +113,16 @@ export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
                         href={routeNames.campaign(campaign.id)}
                         className={styles.action}
                       >
-                        Make posters
+                        Add design
                       </Link>
                       {hasDesigns ? (
                         <>
+                          <Link
+                            href={routeNames.campaign(campaign.id)}
+                            className={styles.action}
+                          >
+                            Make posters
+                          </Link>
                           <Link
                             href={routeNames.register}
                             className={styles.action}
@@ -125,6 +138,12 @@ export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
                         </>
                       ) : (
                         <>
+                          <span
+                            className={styles.actionDisabled}
+                            title="Add a poster design first"
+                          >
+                            Make posters
+                          </span>
                           <span
                             className={styles.actionDisabled}
                             title="Make some posters first"
@@ -169,23 +188,7 @@ export default function VariantE({ campaigns, sampleScanUrl }: VariantProps) {
             </li>
           </ul>
         </section>
-
-        <section className={styles.helper} aria-labelledby="putting-up">
-          <h2 id="putting-up" className={styles.kicker}>
-            I&apos;m putting posters up
-          </h2>
-          <Link href={routeNames.register} className={styles.bigButton}>
-            <span className={styles.bigIcon} aria-hidden>
-              📷
-            </span>
-            Register a poster
-          </Link>
-          <p className={styles.helperText}>
-            Scan the QR code on a poster you&apos;ve just put up to log where it
-            is. Helpers don&apos;t need an account: send them this link.
-          </p>
-          <code className={styles.shareLink}>{routeNames.register}</code>
-        </section>
+        {panel !== "banner" && <RegisterPanel layout={panel} />}
       </div>
     </div>
   );

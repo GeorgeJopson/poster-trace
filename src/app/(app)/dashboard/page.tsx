@@ -9,7 +9,7 @@ import CreateCampaignDialog from "./_components/CreateCampaignDialog";
 import VariantE from "./_prototype/VariantE";
 import { DASHBOARD_VARIANTS } from "./_prototype/variants";
 
-// PROTOTYPE: landing-page variants via ?variant=A|E. See
+// PROTOTYPE: landing-page variants via ?variant=A|E1|E2|E3. See
 // ./_prototype/README.md. Variant A is the current page.
 export default async function DashboardPage({
   searchParams,
@@ -26,8 +26,10 @@ export default async function DashboardPage({
 
   return (
     <CentralColumn>
-      {variant === "E" && <VariantE {...data} />}
-      {variant !== "E" && (
+      {variant === "E1" && <VariantE {...data} panel="share" />}
+      {variant === "E2" && <VariantE {...data} panel="qr" />}
+      {variant === "E3" && <VariantE {...data} panel="banner" />}
+      {!["E1", "E2", "E3"].includes(variant) && (
         <div className={styles.wrapper}>
           <div className={styles.gridWrapper}>
             {campaigns.map((campaign) => (
