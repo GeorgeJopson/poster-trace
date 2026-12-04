@@ -3,10 +3,10 @@
 import Link from "next/link";
 
 import type { CampaignDto } from "@application/dto/CampaignDto";
+import EditCampaignDialog from "@/components/EditCampaignDialog";
 import { routeNames } from "@/routeNames";
 import { useHover } from "@/utils/springs";
 
-import EditCampaignDialog from "../../campaign/[campaignId]/_components/EditCampaignDialog/EditCampaignDialog";
 import PosterFan from "../PosterFan";
 import styles from "./CampaignCard.module.css";
 
@@ -14,6 +14,37 @@ interface CampaignCardProps {
   campaign: CampaignDto;
   /** The scan URL the poster previews' QR codes encode. */
   sampleScanUrl: string;
+}
+
+interface CampaignAction {
+  label: string;
+  href: string;
+  /** Why the action isn't available yet, while the campaign has no poster
+   *  designs. Absent for actions that are always available. */
+  disabledHint?: string;
+}
+
+/** The card's actions, in order. */
+function campaignActions(campaign: CampaignDto): CampaignAction[] {
+  const campaignHref = routeNames.campaign(campaign.id);
+  return [
+    { label: "Add design", href: campaignHref },
+    {
+      label: "Make posters",
+      href: campaignHref,
+      disabledHint: "Add a poster design first",
+    },
+    {
+      label: "Register",
+      href: routeNames.register,
+      disabledHint: "Make some posters first",
+    },
+    {
+      label: "Analytics",
+      href: routeNames.campaignAnalytics(campaign.id),
+      disabledHint: "No posters to scan yet",
+    },
+  ];
 }
 
 /**
@@ -26,7 +57,6 @@ export default function CampaignCard({
 }: CampaignCardProps) {
   const [active, hoverHandlers] = useHover();
   const hasDesigns = campaign.posterDesigns.length > 0;
-  const campaignHref = routeNames.campaign(campaign.id);
 
   return (
     <li className={styles.card} {...hoverHandlers}>
@@ -42,7 +72,7 @@ export default function CampaignCard({
         <div className={styles.nameRow}>
           <h3 className={styles.nameHeading}>
             <Link
-              href={campaignHref}
+              href={routeNames.campaign(campaign.id)}
               className={styles.name}
               title={campaign.name}
             >
@@ -56,45 +86,20 @@ export default function CampaignCard({
         <p className={styles.target}>{campaign.target}</p>
 
         <nav className={styles.actions} aria-label={`${campaign.name} actions`}>
-          <Link href={campaignHref} className={styles.action}>
-            Add design
-          </Link>
-          {hasDesigns ? (
-            <>
-              <Link href={campaignHref} className={styles.action}>
-                Make posters
-              </Link>
-              <Link href={routeNames.register} className={styles.action}>
-                Register
-              </Link>
-              <Link
-                href={routeNames.campaignAnalytics(campaign.id)}
-                className={styles.action}
-              >
-                Analytics
-              </Link>
-            </>
-          ) : (
-            <>
+          {campaignActions(campaign).map(({ label, href, disabledHint }) =>
+            disabledHint && !hasDesigns ? (
               <span
+                key={label}
                 className={styles.actionDisabled}
-                title="Add a poster design first"
+                title={disabledHint}
               >
-                Make posters
+                {label}
               </span>
-              <span
-                className={styles.actionDisabled}
-                title="Make some posters first"
-              >
-                Register
-              </span>
-              <span
-                className={styles.actionDisabled}
-                title="No posters to scan yet"
-              >
-                Analytics
-              </span>
-            </>
+            ) : (
+              <Link key={label} href={href} className={styles.action}>
+                {label}
+              </Link>
+            ),
           )}
         </nav>
       </div>

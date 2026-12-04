@@ -44,6 +44,8 @@
   font-size: 1.25rem;
   color: var(--color-green-950);
   text-decoration: none;
+  /* A long unbroken name breaks rather than pushing into the gear. */
+  overflow-wrap: anywhere;
 }
 
 .target {

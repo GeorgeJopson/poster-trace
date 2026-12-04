@@ -7,7 +7,7 @@ import { validateCampaignTarget } from "@application/validation/validateCampaign
 import { CampaignTarget } from "@domain/campaign/CampaignTarget";
 import Button from "@/components/Button";
 
-import { updateCampaign } from "../../actions";
+import { updateCampaign } from "./actions";
 import styles from "./EditCampaignForm.module.css";
 
 interface EditCampaignFormProps {

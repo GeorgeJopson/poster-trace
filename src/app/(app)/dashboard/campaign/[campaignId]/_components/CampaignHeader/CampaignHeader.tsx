@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CampaignDto } from "@application/dto/CampaignDto";
 
-import EditCampaignDialog from "../EditCampaignDialog/EditCampaignDialog";
+import EditCampaignDialog from "@/components/EditCampaignDialog";
 import styles from "./CampaignHeader.module.css";
 
 interface CampaignHeaderProps {
