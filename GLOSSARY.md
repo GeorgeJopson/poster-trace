@@ -8,7 +8,7 @@ Poster Trace lets a user run poster campaigns: they design posters carrying a QR
 
 **Campaign**:
 An advertising campaign run by a user: one target, promoted through any number of poster designs. It's the core concept, and the same word is used in every layer.
-_Avoid_: Poster campaign, project, promotion
+_Avoid_: Project, promotion. "Poster campaign" is fine in user-facing copy.
 
 **Owner**:
 The user a campaign belongs to. Only the owner can see or change a campaign.
@@ -68,7 +68,7 @@ _Avoid_: Location (when you mean the browser's reading), GPS, position
 
 **Scan**:
 One reading of a poster's QR code, recorded at the time it happened. Every scan of a poster counts, whether or not the poster is registered, and repeat scans by the same person count again. A few scans may go unrecorded; the scanner still reaches the target.
-_Avoid_: Visit, hit, click; "scan" for reading a QR code while registering a poster, since that isn't recorded and doesn't reach the target (say "read")
+_Avoid_: Visit, hit, click; "scan" on its own for reading a QR code while registering a poster, since that isn't recorded and doesn't reach the target. In code and docs say "read"; in user-facing copy, "scan" is fine as long as it says it's done with the register page (e.g. "Scan each poster with the register page")
 
 **Scan URL**:
 The web address in a poster's QR code. Scanning it sends the scanner to the campaign's target and records a scan. Each poster has its own, and it never changes once the poster is generated.

@@ -3,8 +3,10 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
 import Sticker from "@/components/Sticker";
+import { registerUrl } from "@/utils/registerUrl";
 
-import { RegisterButton, registerUrl, ShareButton } from "../PanelButtons";
+import RegisterButton from "../RegisterButton";
+import ShareButton from "../ShareButton";
 import styles from "./RegisterPanel.module.css";
 
 /** The register page's QR code, drawn in the browser, with a placeholder
@@ -48,7 +50,8 @@ export default function RegisterPanel({
       </Sticker>
       <RegisterButton />
       <p className={styles.helperText}>
-        Scan the QR code on a poster you&apos;ve just put up to log where it is.
+        Scan a poster you&apos;ve just put up with the register page to log
+        where it is.
       </p>
 
       <div className={styles.helpers}>

@@ -1,9 +1,9 @@
 "use client";
 
 import { animated, to, useSprings } from "@react-spring/web";
-import Link from "next/link";
 
 import type { CampaignDto } from "@application/dto/CampaignDto";
+import AnimatedLink from "@/components/AnimatedLink";
 import DashedButton from "@/components/DashedButton";
 import DesignPreview from "@/components/DesignPreview";
 import { routeNames } from "@/routeNames";
@@ -11,8 +11,6 @@ import { SMOOTH, useHover } from "@/utils/springs";
 import usePrefersReducedMotion from "@/utils/usePrefersReducedMotion";
 
 import styles from "./PosterFan.module.css";
-
-const AnimatedLink = animated(Link);
 
 /** Each slot's tilt at rest, and how much further it tilts when spread. */
 const REST = [-8, 2, 10, 14];
@@ -42,7 +40,7 @@ export default function PosterFan({
   const designs = campaign.posterDesigns.slice(0, 3);
   const plusIndex = designs.length;
 
-  const reduced = usePrefersReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [plusActive, plusHandlers] = useHover();
 
   const [springs] = useSprings(
@@ -53,9 +51,9 @@ export default function PosterFan({
         (spread ? (i === plusIndex && i > 0 ? PLUS_SPREAD : SPREAD[i]) : 0),
       y: i === plusIndex && plusActive ? PLUS_LIFT : 0,
       config: SMOOTH,
-      immediate: reduced,
+      immediate: prefersReducedMotion,
     }),
-    [spread, plusActive, reduced],
+    [spread, plusActive, prefersReducedMotion],
   );
 
   /** The lift and tilt as one transform: translate, then rotate. */
