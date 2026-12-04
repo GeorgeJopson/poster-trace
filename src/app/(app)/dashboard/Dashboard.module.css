@@ -5,7 +5,8 @@
   gap: 40px;
 }
 
-/* Campaigns on the left; the right column is for putting posters up. */
+/* Campaigns on the left, putting posters up on the right; one column, with
+   the panel after the campaigns, on tablets and below. */
 .twoColumns {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
