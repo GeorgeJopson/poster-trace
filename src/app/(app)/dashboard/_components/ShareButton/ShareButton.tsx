@@ -26,7 +26,7 @@ function useShare() {
       try {
         await navigator.share({
           title: "Help put up posters",
-          text: "Scan each poster you put up to log where it is. No account needed.",
+          text: "Scan each poster with the register page to log where it is. No account needed.",
           url,
         });
         return;
