@@ -1,10 +1,12 @@
 import { getCampaignService, getPosterService } from "@di/container";
 import CentralColumn from "@/components/CentralColumn";
+import { randomStickerTilt } from "@/components/Sticker";
 import { withSignInRedirect } from "@/utils/withSignInRedirect";
 
 import styles from "./Dashboard.module.css";
 import CampaignCard from "./_components/CampaignCard";
 import CreateCampaignDialog from "./_components/CreateCampaignDialog";
+import HowItWorks from "./_components/HowItWorks";
 
 export default async function DashboardPage() {
   const campaigns = await withSignInRedirect(() =>
@@ -16,7 +18,10 @@ export default async function DashboardPage() {
   return (
     <CentralColumn>
       <div className={styles.wrapper}>
-        <div className={styles.gridWrapper}>
+        {/* Picked here, on the server, so each request gets a new tilt
+            without a hydration mismatch. */}
+        <HowItWorks tilt={randomStickerTilt()} />
+        <section aria-label="Your campaigns" className={styles.gridWrapper}>
           {campaigns.map((campaign) => (
             <CampaignCard
               key={campaign.id}
@@ -25,7 +30,7 @@ export default async function DashboardPage() {
             />
           ))}
           <CreateCampaignDialog />
-        </div>
+        </section>
       </div>
     </CentralColumn>
   );

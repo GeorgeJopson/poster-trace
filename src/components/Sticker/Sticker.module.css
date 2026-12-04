@@ -1,0 +1,21 @@
+/* A tilted yellow label, like one slapped on a poster. The tilt is set
+   inline from the `tilt` prop. */
+.sticker {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: var(--color-yellow-300);
+  color: var(--color-green-950);
+  font-family: var(--font-bungee), sans-serif;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: var(--shadow-elevation-low);
+}
+
+.small {
+  font-size: 0.8rem;
+  padding: 3px 10px;
+}
