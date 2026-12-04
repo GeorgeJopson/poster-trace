@@ -1,6 +1,8 @@
+import type { Locator } from "@playwright/test";
+
 import { expect, test } from "./fixtures";
 
-import { signUp } from "./helpers";
+import { createCampaign, signUp } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await signUp(page);
@@ -44,4 +46,70 @@ test("offers registering posters, with a QR code for helpers", async ({
 
   await panel.getByRole("link", { name: "Register a poster" }).click();
   await expect(page).toHaveURL("/register");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("stacks a campaign card: name, target, posters, then actions", async ({
+    page,
+  }) => {
+    const name = "Stacked campaign";
+    const target = "https://example.com/stacked";
+    await createCampaign(page, { name, target });
+
+    await page.goto("/dashboard");
+    const campaigns = page.getByRole("region", { name: "Your campaigns" });
+    const top = async (locator: Locator) => (await locator.boundingBox())!.y;
+
+    const nameTop = await top(
+      campaigns.getByRole("link", { name, exact: true }),
+    );
+    const targetTop = await top(campaigns.getByText(target));
+    const postersTop = await top(
+      campaigns.getByRole("link", { name: `Add a poster design to ${name}` }),
+    );
+    const actionsTop = await top(
+      campaigns.getByRole("navigation", { name: `${name} actions` }),
+    );
+    expect(targetTop).toBeGreaterThan(nameTop);
+    expect(postersTop).toBeGreaterThan(targetTop);
+    expect(actionsTop).toBeGreaterThan(postersTop);
+  });
+
+  test("puts the campaigns before the panel for putting posters up", async ({
+    page,
+  }) => {
+    await page.goto("/dashboard");
+
+    const campaigns = await page
+      .getByRole("region", { name: "Your campaigns" })
+      .boundingBox();
+    const panel = await page
+      .getByRole("region", { name: "I'm putting posters up" })
+      .boundingBox();
+    expect(panel!.y).toBeGreaterThan(campaigns!.y + campaigns!.height - 1);
+  });
+
+  test("keeps a long campaign name from hiding its gear", async ({ page }) => {
+    const name =
+      "Supercalifragilisticexpialidocious-posters-all-over-town campaign";
+    await createCampaign(page, { name, target: "https://example.com/" });
+
+    await page.goto("/dashboard");
+    const campaigns = page.getByRole("region", { name: "Your campaigns" });
+    await expect(
+      campaigns.getByRole("link", { name, exact: true }),
+    ).toHaveAttribute("title", name);
+
+    const gear = campaigns.getByRole("button", { name: "Edit campaign" });
+    await gear.scrollIntoViewIfNeeded();
+    await expect(gear).toBeInViewport({ ratio: 1 });
+    await gear.click();
+    await expect(
+      page
+        .getByRole("dialog", { name: "Edit campaign" })
+        .getByLabel("Campaign Name"),
+    ).toHaveValue(name);
+  });
 });

@@ -8,6 +8,10 @@
   box-shadow: var(--shadow-elevation-low);
 }
 
+.fan {
+  flex-shrink: 0;
+}
+
 .body {
   flex: 1;
   min-width: 0;
@@ -83,4 +87,52 @@
 .actionDisabled {
   color: var(--color-border);
   cursor: not-allowed;
+}
+
+/* ---------- One column, when the list is under 480px wide ----------
+   The card stacks: name and gear, target, posters centred, then the actions
+   spread across a footer under a thin rule. .body steps aside
+   (display: contents) so its children join the card's grid and the fan can
+   sit between them. */
+@container (width < 480px) {
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "target" "fan" "actions";
+    align-items: stretch;
+    gap: 0;
+    padding: 16px 20px;
+  }
+
+  .body {
+    display: contents;
+  }
+
+  .nameRow {
+    grid-area: name;
+  }
+
+  /* One line, ending in "…"; the link's title shows the full name. */
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .target {
+    grid-area: target;
+  }
+
+  .fan {
+    grid-area: fan;
+    margin-top: 12px;
+  }
+
+  .actions {
+    grid-area: actions;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-green-100);
+  }
 }
