@@ -2,6 +2,8 @@
 
 import { validateCampaignTarget } from "@application/validation/validateCampaignTarget";
 import { CampaignTarget } from "@domain/campaign/CampaignTarget";
+import type { ReactNode } from "react";
+
 import Button from "@/components/Button";
 import CentralDialog from "@/components/CentralDialog";
 import NewItemButton from "@/components/NewItemButton";
@@ -12,15 +14,24 @@ import styles from "./CreateCampaignDialog.module.css";
 /** The target new campaigns start with, for the owner to replace. */
 const DEFAULT_TARGET = "https://www.campaigns.com";
 
-export default function CreateCampaignDialog() {
+interface CreateCampaignDialogProps {
+  /** What opens the dialog; a "New Poster Campaign" button by default. */
+  trigger?: ReactNode;
+}
+
+export default function CreateCampaignDialog({
+  trigger,
+}: CreateCampaignDialogProps = {}) {
   return (
     <CentralDialog
       title="Create new campaign"
       trigger={
-        <NewItemButton
-          label="New Poster Campaign"
-          className={styles.newCampaignButton}
-        />
+        trigger ?? (
+          <NewItemButton
+            label="New Poster Campaign"
+            className={styles.newCampaignButton}
+          />
+        )
       }
     >
       <form className={styles.form} action={createCampaign}>

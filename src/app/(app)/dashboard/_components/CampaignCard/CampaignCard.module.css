@@ -1,72 +1,95 @@
-.boopWrapper {
-  display: contents;
-}
-
-.campaign {
+.card {
   display: flex;
-  flex-direction: row-reverse;
-
-  overflow: clip;
-
-  position: relative;
+  gap: 20px;
+  align-items: center;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: var(--shadow-elevation-low);
 }
 
-.posterDesignImage {
-  position: absolute;
-  top: 50%;
-  left: 25%;
-  translate: -50% -50%;
-  object-fit: cover;
+/* Fixed width, room for three previews and the "+" poster, so every
+   campaign's name starts at the same place however many designs it has. */
+.fan {
+  flex-shrink: 0;
+  width: 200px;
+  align-self: stretch;
+  min-height: 95px;
 }
 
-.posterDesignImageWrapper {
-  position: relative;
-  isolation: isolate;
-  min-width: 150px;
-}
-
-.posterDesignImageWrapperCount1 {
-  .posterDesignImage:nth-child(1) {
-    rotate: -8deg;
-  }
-}
-
-.posterDesignImageWrapperCount2 {
-  .posterDesignImage:nth-child(1) {
-    rotate: 12deg;
-  }
-  .posterDesignImage:nth-child(2) {
-    rotate: -12deg;
-  }
-}
-
-.posterDesignImageWrapperCount3 {
-  .posterDesignImage:nth-child(1) {
-    rotate: 12deg;
-  }
-  .posterDesignImage:nth-child(2) {
-    rotate: -4deg;
-  }
-  .posterDesignImage:nth-child(3) {
-    rotate: -16deg;
-  }
-}
-
-.cardTitle {
-  font-family: var(--font-bungee), sans-serif;
-  font-size: var(--font-size-important-body);
-  color: var(--color-green-950);
+.body {
   flex: 1;
   min-width: 0;
-  text-align: right;
-  text-box: trim-both cap alphabetic;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-  text-wrap: balance;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.plusSymbol {
-  position: absolute;
-  top: 6px;
-  right: 0;
+.nameRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Holds the name link, so screen readers can jump between campaigns. The
+   name gives way so the gear always fits. */
+.nameHeading {
+  font: inherit;
+  min-width: 0;
+}
+
+.settings {
+  flex-shrink: 0;
+}
+
+.name {
+  display: block;
+  font-family: var(--font-bungee), sans-serif;
+  font-size: 1.25rem;
+  color: var(--color-green-950);
+  text-decoration: none;
+}
+
+.target {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Minimal text actions, spaced apart with no dividers, so they wrap
+   cleanly. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+  margin-top: 8px;
+}
+
+.action,
+.actionDisabled {
+  padding: 2px 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.action {
+  color: var(--color-green-800);
+}
+
+.action:hover {
+  color: var(--color-green-950);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actionDisabled {
+  color: var(--color-border);
+  cursor: not-allowed;
 }
