@@ -25,3 +25,23 @@ test("shows how it works, with the four steps in order", async ({ page }) => {
     await expect(steps.nth(i)).toContainText(title);
   }
 });
+
+test("offers registering posters, with a QR code for helpers", async ({
+  page,
+}) => {
+  await page.goto("/dashboard");
+
+  const panel = page.getByRole("region", { name: "I'm putting posters up" });
+  await expect(
+    panel.getByRole("heading", { level: 2, name: "I'm putting posters up" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("img", { name: "QR code for the register page" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: "Share with helpers" }),
+  ).toBeVisible();
+
+  await panel.getByRole("link", { name: "Register a poster" }).click();
+  await expect(page).toHaveURL("/register");
+});
