@@ -1,4 +1,7 @@
 .list {
+  /* The list's own width drives the cards' narrow layout, so it kicks in
+     whenever the column is tight, not at one screen size. */
+  container-type: inline-size;
   list-style: none;
   padding: 0;
   display: flex;
