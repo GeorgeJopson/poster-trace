@@ -1,4 +1,4 @@
-import { getCampaignService } from "@di/container";
+import { getCampaignService, getPosterService } from "@di/container";
 import CentralColumn from "@/components/CentralColumn";
 import { randomStickerTilt } from "@/components/Sticker";
 import { withSignInRedirect } from "@/utils/withSignInRedirect";
@@ -11,6 +11,9 @@ export default async function DashboardPage() {
   const campaigns = await withSignInRedirect(() =>
     getCampaignService().listMyCampaigns(),
   );
+  const sampleScanUrl = await withSignInRedirect(async () =>
+    getPosterService().sampleScanUrl(),
+  );
   return (
     <CentralColumn>
       <div className={styles.wrapper}>
@@ -18,7 +21,7 @@ export default async function DashboardPage() {
             without a hydration mismatch. */}
         <HowItWorks tilt={randomStickerTilt()} />
         <div className={styles.twoColumns}>
-          <CampaignList campaigns={campaigns} />
+          <CampaignList campaigns={campaigns} sampleScanUrl={sampleScanUrl} />
           {/* The right column is kept for the "I'm putting posters up" panel. */}
         </div>
       </div>
