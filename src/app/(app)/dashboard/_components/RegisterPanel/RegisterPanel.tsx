@@ -3,8 +3,10 @@ import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
 import Sticker from "@/components/Sticker";
+import { registerUrl } from "@/utils/registerUrl";
 
-import { RegisterButton, registerUrl, ShareButton } from "../PanelButtons";
+import RegisterButton from "../RegisterButton";
+import ShareButton from "../ShareButton";
 import styles from "./RegisterPanel.module.css";
 
 /** The register page's QR code, drawn in the browser, with a placeholder
