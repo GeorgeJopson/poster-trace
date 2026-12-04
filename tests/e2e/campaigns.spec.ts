@@ -22,10 +22,14 @@ test("creates campaigns, listed on the dashboard in creation order", async ({
 
   await page.goto("/dashboard");
   await expect(
-    page.getByRole("main").getByRole("heading", { level: 2 }),
+    page
+      .getByRole("region", { name: "Your campaigns" })
+      .getByRole("heading", { level: 3 }),
   ).toHaveText(names);
 
-  await page.getByRole("link", { name: "Second campaign" }).click();
+  await page
+    .getByRole("link", { name: "Second campaign", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Second campaign" }),
   ).toBeVisible();
@@ -131,14 +135,98 @@ test("adds a poster design, whose image loads from the image route", async ({
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toBe("application/pdf");
 
-  // Still listed after a reload, and on the dashboard's card.
+  // Still listed after a reload.
   await page.reload();
   await expect(
     page.getByRole("img", { name: "Poster design 1" }),
   ).toBeVisible();
+});
+
+test("links a campaign's dashboard actions once it has a poster design", async ({
+  page,
+}) => {
+  const campaignUrl = await createCampaign(page, {
+    name: "Action campaign",
+    target: "https://example.com/",
+  });
+  await addPosterDesign(page);
+
   await page.goto("/dashboard");
+  const actions = page.getByRole("navigation", {
+    name: "Action campaign actions",
+  });
+  const campaignPath = new URL(campaignUrl).pathname;
   await expect(
-    page.getByRole("img", { name: "Design campaign" }),
+    actions.getByRole("link", { name: "Add design" }),
+  ).toHaveAttribute("href", campaignPath);
+  await expect(
+    actions.getByRole("link", { name: "Make posters" }),
+  ).toHaveAttribute("href", campaignPath);
+  await expect(actions.getByRole("link", { name: "Register" })).toHaveAttribute(
+    "href",
+    "/register",
+  );
+
+  await actions.getByRole("link", { name: "Analytics" }).click();
+  await expect(page).toHaveURL(`${campaignUrl}/analytics`);
+});
+
+test("greys out a campaign's actions until it has a poster design", async ({
+  page,
+}) => {
+  const campaignUrl = await createCampaign(page, {
+    name: "Empty campaign",
+    target: "https://example.com/",
+  });
+
+  await page.goto("/dashboard");
+  const actions = page.getByRole("navigation", {
+    name: "Empty campaign actions",
+  });
+  await expect(
+    actions.getByRole("link", { name: "Add design" }),
+  ).toHaveAttribute("href", new URL(campaignUrl).pathname);
+  await expect(actions.getByRole("link")).toHaveCount(1);
+
+  await expect(actions.getByText("Make posters")).toHaveAttribute(
+    "title",
+    "Add a poster design first",
+  );
+  await expect(actions.getByText("Register")).toHaveAttribute(
+    "title",
+    "Make some posters first",
+  );
+  await expect(actions.getByText("Analytics")).toHaveAttribute(
+    "title",
+    "No posters to scan yet",
+  );
+});
+
+test("opens the edit dialog from a campaign's gear on the dashboard", async ({
+  page,
+}) => {
+  await createCampaign(page, {
+    name: "Gear campaign",
+    target: "https://example.com/",
+  });
+
+  await page.goto("/dashboard");
+  await page
+    .getByRole("region", { name: "Your campaigns" })
+    .getByRole("button", { name: "Edit campaign" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Edit campaign" });
+  await expect(dialog.getByLabel("Campaign Name")).toHaveValue("Gear campaign");
+});
+
+test("opens the create dialog from the new campaign card", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page
+    .getByRole("region", { name: "Your campaigns" })
+    .getByRole("button", { name: "New poster campaign" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Create new campaign" }),
   ).toBeVisible();
 });
 

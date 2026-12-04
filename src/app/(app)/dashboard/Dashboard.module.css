@@ -1,11 +1,17 @@
-.gridWrapper {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 36px;
-  padding-top: 16px;
-  align-items: stretch;
+.wrapper {
+  padding-block: 32px;
 }
 
-.wrapper {
-  padding-top: 16px;
+/* Campaigns on the left; the right column is for putting posters up. */
+.twoColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+@media (--tablet-and-down) {
+  .twoColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
