@@ -8,15 +8,6 @@
   box-shadow: var(--shadow-elevation-low);
 }
 
-/* Fixed width, room for three previews and the "+" poster, so every
-   campaign's name starts at the same place however many designs it has. */
-.fan {
-  flex-shrink: 0;
-  width: 200px;
-  align-self: stretch;
-  min-height: 95px;
-}
-
 .body {
   flex: 1;
   min-width: 0;
