@@ -171,6 +171,27 @@ test("links a campaign's dashboard actions once it has a poster design", async (
   await expect(page).toHaveURL(`${campaignUrl}/analytics`);
 });
 
+test("fans a campaign's poster designs on its dashboard card, then a + poster", async ({
+  page,
+}) => {
+  const campaignUrl = await createCampaign(page, {
+    name: "Fan campaign",
+    target: "https://example.com/",
+  });
+  await addPosterDesign(page);
+
+  await page.goto("/dashboard");
+  const campaigns = page.getByRole("region", { name: "Your campaigns" });
+  await expect(
+    campaigns.getByRole("img", { name: "Fan campaign" }),
+  ).toBeVisible();
+
+  await campaigns
+    .getByRole("link", { name: "Add a poster design to Fan campaign" })
+    .click();
+  await expect(page).toHaveURL(campaignUrl);
+});
+
 test("greys out a campaign's actions until it has a poster design", async ({
   page,
 }) => {
@@ -200,6 +221,17 @@ test("greys out a campaign's actions until it has a poster design", async ({
     "title",
     "No posters to scan yet",
   );
+
+  // No previews, only the "+" poster.
+  const campaigns = page.getByRole("region", { name: "Your campaigns" });
+  await expect(
+    campaigns.getByRole("link", {
+      name: "Add a poster design to Empty campaign",
+    }),
+  ).toHaveAttribute("href", new URL(campaignUrl).pathname);
+  await expect(
+    campaigns.getByRole("img", { name: "Empty campaign" }),
+  ).toHaveCount(0);
 });
 
 test("opens the edit dialog from a campaign's gear on the dashboard", async ({
