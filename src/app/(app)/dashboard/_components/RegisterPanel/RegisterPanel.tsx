@@ -50,7 +50,8 @@ export default function RegisterPanel({
       </Sticker>
       <RegisterButton />
       <p className={styles.helperText}>
-        Scan the QR code on a poster you&apos;ve just put up to log where it is.
+        Scan a poster you&apos;ve just put up with the register page to log
+        where it is.
       </p>
 
       <div className={styles.helpers}>
