@@ -10,7 +10,7 @@ import usePrefersReducedMotion from "@/utils/usePrefersReducedMotion";
 /** Settles quickly with little overshoot: for lifts and fans. */
 export const SMOOTH = { tension: 320, friction: 24 };
 /** Bouncier, for icons that wobble on hover. */
-export const WOBBLY = { tension: 300, friction: 10 };
+const WOBBLY = { tension: 300, friction: 10 };
 
 /**
  * True while the element is hovered or has focus inside it. Spread the
@@ -32,11 +32,14 @@ export function useHover() {
   return [hovered || focused, handlers] as const;
 }
 
-/** A `style` that lifts the element `by` pixels while `active`. */
-export function useLift(active: boolean, by = -3) {
+/** How far `useLift` raises an element, in pixels. */
+const LIFT = -3;
+
+/** A `style` that lifts the element a little while `active`. */
+export function useLift(active: boolean) {
   const reduced = usePrefersReducedMotion();
   const { y } = useSpring({
-    y: active ? by : 0,
+    y: active ? LIFT : 0,
     config: SMOOTH,
     immediate: reduced,
   });
