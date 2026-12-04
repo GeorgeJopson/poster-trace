@@ -1,75 +1,85 @@
-"use client";
-import Image from "next/image";
-import type { CampaignDto } from "@application/dto/CampaignDto";
 import Link from "next/link";
 
-import DashedCard from "@/components/DashedCard";
-import DesignPreview from "@/components/DesignPreview";
-import { icons } from "@/imageDetails";
+import type { CampaignDto } from "@application/dto/CampaignDto";
 import { routeNames } from "@/routeNames";
 
+import EditCampaignDialog from "../../campaign/[campaignId]/_components/EditCampaignDialog/EditCampaignDialog";
 import styles from "./CampaignCard.module.css";
-import useHoverRotation from "@/utils/useHoverRotation";
-import { animated } from "@react-spring/web";
-
-const IMAGE_WIDTH = 150;
-const ROOT_2 = 1.4142;
 
 interface CampaignCardProps {
   campaign: CampaignDto;
-  /** What the previews' QR codes encode (see PosterService.sampleScanUrl). */
-  sampleScanUrl: string;
 }
 
-const wrapperClassByCount: Record<number, string> = {
-  1: styles.posterDesignImageWrapperCount1,
-  2: styles.posterDesignImageWrapperCount2,
-  3: styles.posterDesignImageWrapperCount3,
-};
-
-export default function CampaignCard({
-  campaign,
-  sampleScanUrl,
-}: CampaignCardProps) {
-  const posterDesigns = campaign.posterDesigns.slice(0, 3);
-
-  const [style, hoverHandlers] = useHoverRotation({ rotation: 10 });
+/** One campaign in the dashboard's list: its name, target and actions. */
+export default function CampaignCard({ campaign }: CampaignCardProps) {
+  const hasDesigns = campaign.posterDesigns.length > 0;
+  const campaignHref = routeNames.campaign(campaign.id);
 
   return (
-    <div className={styles.boopWrapper} {...hoverHandlers}>
-      <DashedCard
-        as={Link}
-        href={routeNames.campaign(campaign.id)}
-        className={styles.campaign}
-      >
-        <animated.span style={style} className={styles.plusSymbol}>
-          <Image
-            width={28}
-            height={28}
-            src={icons.plus.src}
-            alt={icons.plus.alt}
-          />
-        </animated.span>
+    <li className={styles.card}>
+      {/* Room for the poster fan, so every name starts at the same place. */}
+      <div className={styles.fan} />
 
-        <h2 className={styles.cardTitle}>{campaign.name}</h2>
-        {posterDesigns.length > 0 && (
-          <div
-            className={`${styles.posterDesignImageWrapper} ${wrapperClassByCount[posterDesigns.length] ?? ""}`}
-          >
-            {posterDesigns.map((posterDesign) => (
-              <DesignPreview
-                key={posterDesign.id}
-                width={IMAGE_WIDTH}
-                height={Math.round(IMAGE_WIDTH * ROOT_2)}
-                posterDesign={posterDesign}
-                scanUrl={sampleScanUrl}
-                aria-label={campaign.name}
-                className={styles.posterDesignImage}
-              />
-            ))}
+      <div className={styles.body}>
+        <div className={styles.nameRow}>
+          <h3 className={styles.nameHeading}>
+            <Link
+              href={campaignHref}
+              className={styles.name}
+              title={campaign.name}
+            >
+              {campaign.name}
+            </Link>
+          </h3>
+          <div className={styles.settings}>
+            <EditCampaignDialog campaign={campaign} />
           </div>
-        )}
-      </DashedCard>
-    </div>
+        </div>
+        <p className={styles.target}>{campaign.target}</p>
+
+        <nav className={styles.actions} aria-label={`${campaign.name} actions`}>
+          <Link href={campaignHref} className={styles.action}>
+            Add design
+          </Link>
+          {hasDesigns ? (
+            <>
+              <Link href={campaignHref} className={styles.action}>
+                Make posters
+              </Link>
+              <Link href={routeNames.register} className={styles.action}>
+                Register
+              </Link>
+              <Link
+                href={routeNames.campaignAnalytics(campaign.id)}
+                className={styles.action}
+              >
+                Analytics
+              </Link>
+            </>
+          ) : (
+            <>
+              <span
+                className={styles.actionDisabled}
+                title="Add a poster design first"
+              >
+                Make posters
+              </span>
+              <span
+                className={styles.actionDisabled}
+                title="Make some posters first"
+              >
+                Register
+              </span>
+              <span
+                className={styles.actionDisabled}
+                title="No posters to scan yet"
+              >
+                Analytics
+              </span>
+            </>
+          )}
+        </nav>
+      </div>
+    </li>
   );
 }
