@@ -23,6 +23,8 @@ export const icons = {
   menu: { src: "/menu.svg", alt: "Menu Icon" },
   settings: { src: "/settings.svg", alt: "Settings Icon" },
   google: { src: "/google.svg", alt: "Google logo" },
+  camera: { src: "/camera.svg", alt: "Camera icon" },
+  share: { src: "/share.svg", alt: "Share icon" },
 };
 
 /** Example analytics visualizations, keyed by chart type. */

@@ -6,6 +6,7 @@ import { withSignInRedirect } from "@/utils/withSignInRedirect";
 import styles from "./Dashboard.module.css";
 import CampaignList from "./_components/CampaignList";
 import HowItWorks from "./_components/HowItWorks";
+import RegisterPanel from "./_components/RegisterPanel";
 
 export default async function DashboardPage() {
   const campaigns = await withSignInRedirect(() =>
@@ -17,12 +18,17 @@ export default async function DashboardPage() {
   return (
     <CentralColumn>
       <div className={styles.wrapper}>
-        {/* Picked here, on the server, so each request gets a new tilt
-            without a hydration mismatch. */}
+        {/* Tilts are picked here, on the server, so each request gets new
+            ones without a hydration mismatch. */}
         <HowItWorks tilt={randomStickerTilt()} />
         <div className={styles.twoColumns}>
           <CampaignList campaigns={campaigns} sampleScanUrl={sampleScanUrl} />
-          {/* The right column is kept for the "I'm putting posters up" panel. */}
+          <RegisterPanel
+            tilts={{
+              heading: randomStickerTilt(),
+              helpers: randomStickerTilt(),
+            }}
+          />
         </div>
       </div>
     </CentralColumn>
