@@ -46,7 +46,7 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 
 ## Ported code
 
-- **Code ported from a prototype is reviewed as new code.** The prototype is a design reference, not an exemption: its shortcuts, disable directives and hard-coded values are findings like any other.
+- **Code ported from a prototype is reviewed as new code.** The prototype is a design reference, not an exemption: its shortcuts and hard-coded values are findings like any other.
 
 ## Tests
 
