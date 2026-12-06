@@ -18,6 +18,24 @@ jobs:
       - run: npx prettier --check .
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
-      # Runs the repository tests against a throwaway Postgres in Docker.
-      - run: npm run test:db
+      # Runs the unit and repository tests (against a throwaway Postgres in
+      # Docker) together, failing if coverage drops below its thresholds.
+      - run: npm run test:coverage
+
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # A full run, so a stale incremental report can't hide a regression.
+      # Fails if the mutation score drops below thresholds.break.
+      - run: npm run test:mutation:full -- --concurrency 4
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation/

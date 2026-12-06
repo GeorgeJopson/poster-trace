@@ -6,6 +6,9 @@
   "concurrency": "50%",
   "timeoutMS": 30000,
   "reporters": ["html", "clear-text", "progress"],
+  "thresholds": {
+    "break": 90.96
+  },
   "mutate": ["{domain,application}/**/*.ts", "!**/*.d.ts"],
   "incremental": true
 }
