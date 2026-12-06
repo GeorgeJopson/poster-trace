@@ -3,6 +3,8 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypeScript from "eslint-config-next/typescript";
 
+import oneExportedComponent from "./eslint-rules/one-exported-component.mjs";
+
 // Layer dependency rules (see docs/adr/0001-four-layer-ddd-architecture.md):
 //
 //   presentation (src/) ──► application ──► domain ◄── infrastructure
@@ -187,6 +189,15 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**"],
     rules: layerRule(presentationPatterns()),
+  },
+  {
+    // Each .tsx file exports one component. Its smaller pieces may stay in
+    // the file, unexported (see CODING_STANDARDS.md).
+    files: ["src/**/*.tsx"],
+    plugins: {
+      local: { rules: { "one-exported-component": oneExportedComponent } },
+    },
+    rules: { "local/one-exported-component": "error" },
   },
   {
     // Better Auth's route handler serves the module-level `auth` (see

@@ -1,6 +1,6 @@
 # Coding Standards
 
-Rules for review. Lint already enforces which layer may import which (`eslint.config.mjs`), so this file covers only what lint can't catch. The layers and the reasons behind them are in `docs/adr/`. Use the domain words from `GLOSSARY.md`.
+Rules for review. Lint already enforces which layer may import which, and that each `.tsx` file exports one component (`eslint.config.mjs`), so this file covers only what lint can't catch. The layers and the reasons behind them are in `docs/adr/`. Use the domain words from `GLOSSARY.md`.
 
 | Layer              | Folder               |
 | ------------------ | -------------------- |
@@ -40,7 +40,7 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 - **Client Components reach auth through `@clientApplication`.**
 - **Per-request caching** (React `cache()`) lives in presentation, because services are process-wide singletons.
 - **Component placement.** A component that could be used on more than one page lives in `src/components/<Name>/` (`Name.tsx`, `Name.module.css`, `index.ts`); one used by a single page lives in that route's `_components/`. Each component owns its CSS module, even if that repeats a few rules.
-- **Small components.** When a component's JSX gets hard to take in at a glance, split it into named sub-components kept in the same file and not exported, until another file needs them.
+- **Small components.** When a component's JSX gets hard to take in at a glance, split it into named sub-components kept in the same file and not exported, until another file needs them; then the sub-component moves to its own file.
 - **Reuse.** A UI pattern that repeats, or is plainly generic (a numbered badge, a lifting button), becomes a shared component in `src/components` rather than inline markup.
 - **CSS before JS for presentation.** Visual effects use CSS where the platform can do it, including new CSS features with a fallback for browsers that lack them, rather than values computed in JS and passed down as props.
 
@@ -55,3 +55,4 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 - **`tests/infrastructure/db/` is the authority on Postgres behaviour**: it runs against real Postgres (`npm run test:db`), so test each query's edge cases there.
 - **Presentation is covered by end-to-end tests** in `tests/e2e/`. Find elements by role and label, not by CSS classes.
 - **Pure helpers**, in `src/utils/` or beside the component that uses them, with logic worth checking on its own (e.g. `drawPosterPdf`, `scanSeries`) may also get unit tests in `tests/presentation/`.
+- **Local lint rules** in `eslint-rules/` are tested with ESLint's `RuleTester` in `tests/eslint-rules/`.
