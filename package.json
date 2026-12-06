@@ -14,7 +14,7 @@
     "db:reset": "netlify database reset && netlify database migrations apply",
     "prettier": "prettier --write .",
     "email:dev": "email dev --dir infrastructure/email/templates",
-    "test:e2e": "npm run db:reset && playwright test",
+    "test:e2e": "bash scripts/test-e2e.sh",
     "test": "vitest run --project unit",
     "test:db": "bash scripts/test-db.sh",
     "test:coverage": "bash scripts/test-db.sh --project unit --coverage.enabled",
