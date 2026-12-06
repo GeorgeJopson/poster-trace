@@ -176,6 +176,9 @@ const eslintConfig = defineConfig([
     // Playwright output.
     "test-results/**",
     "playwright-report/**",
+    // Coverage and Stryker reports.
+    "coverage/**",
+    "reports/**",
   ]),
 ]);
 

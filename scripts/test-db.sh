@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the repository tests against a throwaway Postgres in Docker, removing
-# the container afterwards, even if the tests fail.
+# the container afterwards, even if the tests fail. Extra args go to Vitest,
+# so npm run test:coverage uses it to add the unit tests and coverage.
 # Usage: npm run test:db [-- <vitest args>]
 # If TEST_DATABASE_URL is already set, uses that database instead of Docker.
 set -euo pipefail

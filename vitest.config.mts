@@ -19,6 +19,51 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // npm run test:coverage: the unit and db projects together, since the db
+    // tests are what cover the repositories.
+    coverage: {
+      provider: "v8",
+      include: [
+        "{domain,application,infrastructure,clientApplication,di}/**/*.{ts,tsx}",
+        "netlify/functions/**/*.{ts,mts}",
+        "src/**/*.{ts,tsx}",
+      ],
+      exclude: ["netlify/database/migrations/**", "**/*.d.ts"],
+      // Today's coverage, so it can't regress: raise these as gaps close
+      // (#115). src/ (#122) and di/ (#121) have none until they're tested.
+      thresholds: {
+        "domain/**": {
+          lines: 99.3,
+          statements: 99.34,
+          functions: 98.14,
+          branches: 100,
+        },
+        "application/**": {
+          lines: 99.4,
+          statements: 97.32,
+          functions: 96.07,
+          branches: 88.88,
+        },
+        "clientApplication/**": {
+          lines: 96.55,
+          statements: 96.55,
+          functions: 93.33,
+          branches: 100,
+        },
+        "infrastructure/**": {
+          lines: 67.61,
+          statements: 68.32,
+          functions: 65.65,
+          branches: 66.66,
+        },
+        "netlify/functions/**": {
+          lines: 79.26,
+          statements: 78.65,
+          functions: 75,
+          branches: 79.41,
+        },
+      },
+    },
     projects: [
       {
         extends: true,

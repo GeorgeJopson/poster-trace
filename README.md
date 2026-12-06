@@ -115,6 +115,30 @@ npm run test:e2e
 They sign up their own users, and don't cover Google sign-in or the content
 of the password reset email.
 
+### Coverage and mutation testing
+
+```bash
+npm run test:coverage        # npm test and npm run test:db together, with coverage
+npm run test:mutation        # Stryker on domain/ and application/, changed code only
+npm run test:mutation:full   # the same, re-testing everything
+```
+
+`npm run test:coverage` needs Docker (or `TEST_DATABASE_URL`), like
+`npm run test:db`. It prints a coverage table and writes an HTML report to
+`coverage/`. It fails if any directory's coverage drops below its threshold in
+`vitest.config.mts`. `src/` and `di/` have no threshold yet, because their
+tests don't exist yet.
+
+`npm run test:mutation` changes the code in small ways (mutants) and checks
+that some unit test fails for each. It writes a report to
+`reports/mutation/mutation.html` and fails if the mutation score drops below
+`thresholds.break` in `stryker.config.json`. It only re-tests what changed
+since the last run; `npm run test:mutation:full` re-tests everything.
+
+CI runs both and fails the build below either threshold. The thresholds are
+set at today's scores so they can't regress. When you close a gap, raise them
+in the same PR. The aim is 100% for `domain/` and `application/`.
+
 ## Local database
 
 `netlify dev` runs a local Postgres database and sets `NETLIFY_DB_URL` for
