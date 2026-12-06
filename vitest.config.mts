@@ -37,24 +37,24 @@ export default defineConfig({
         "infrastructure/auth/authClient.ts",
       ],
       // Today's coverage, so it can't regress: raise these as gaps close
-      // (#115). src/ (#122) and di/ (#121) have none until they're tested.
+      // (#115). src/ (#122) has none until it's tested.
       thresholds: {
         "domain/**": {
-          lines: 99.3,
-          statements: 99.34,
-          functions: 98.14,
+          lines: 100,
+          statements: 100,
+          functions: 100,
           branches: 100,
         },
         "application/**": {
-          lines: 99.4,
-          statements: 97.32,
-          functions: 96.07,
-          branches: 88.88,
+          lines: 100,
+          statements: 100,
+          functions: 100,
+          branches: 100,
         },
         "clientApplication/**": {
-          lines: 96.55,
-          statements: 96.55,
-          functions: 93.33,
+          lines: 100,
+          statements: 100,
+          functions: 100,
           branches: 100,
         },
         "infrastructure/**": {
@@ -64,10 +64,16 @@ export default defineConfig({
           branches: 100,
         },
         "netlify/functions/**": {
-          lines: 79.26,
-          statements: 78.65,
-          functions: 75,
-          branches: 79.41,
+          lines: 100,
+          statements: 100,
+          functions: 100,
+          branches: 100,
+        },
+        "di/**": {
+          lines: 100,
+          statements: 100,
+          functions: 100,
+          branches: 100,
         },
       },
     },
