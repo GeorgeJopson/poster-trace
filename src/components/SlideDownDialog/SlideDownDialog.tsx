@@ -1,11 +1,9 @@
 "use client";
 
-import BaseDialog, {
-  type BaseDialogProps,
-  DialogCloseButton,
-} from "@/components/BaseDialog";
+import BaseDialog, { type BaseDialogProps } from "@/components/BaseDialog";
 import BlurredGlass from "@/components/BlurredGlass";
 import CentralColumn from "@/components/CentralColumn";
+import DialogCloseButton from "@/components/DialogCloseButton";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import type { ComponentType, ReactNode } from "react";

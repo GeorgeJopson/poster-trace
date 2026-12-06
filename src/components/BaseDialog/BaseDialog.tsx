@@ -1,7 +1,5 @@
 "use client";
 
-import IconButton from "@/components/IconButton";
-import { icons } from "@/imageDetails";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import type { ReactNode } from "react";
 
@@ -36,13 +34,5 @@ export default function BaseDialog({
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>
-  );
-}
-
-export function DialogCloseButton() {
-  return (
-    <RadixDialog.Close asChild>
-      <IconButton label="Close" iconSrc={icons.x.src} iconSize={22} />
-    </RadixDialog.Close>
   );
 }
