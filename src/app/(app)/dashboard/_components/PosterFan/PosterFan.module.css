@@ -9,6 +9,14 @@
   padding: 8px 0 8px 16px;
 }
 
+/* When the campaign list is narrow, the fan sits on its own row, filling it
+   so its posters are centred. */
+@container (width < 480px) {
+  .fan {
+    width: auto;
+  }
+}
+
 /* Stays still while its item moves, so the hover can't flicker at its edge. */
 .slot {
   flex-shrink: 0;

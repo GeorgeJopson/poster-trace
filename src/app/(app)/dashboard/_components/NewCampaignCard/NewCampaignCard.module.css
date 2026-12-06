@@ -33,3 +33,11 @@
   font-size: 0.85rem;
   color: var(--color-text-muted);
 }
+
+/* With no posters to line up beside, the spacer goes when the list is
+   narrow, so the text starts at the left edge. */
+@container (width < 480px) {
+  .fan {
+    display: none;
+  }
+}

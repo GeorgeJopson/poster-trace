@@ -30,11 +30,13 @@ export default function CampaignCard({
 
   return (
     <li className={styles.card} {...hoverHandlers}>
-      <PosterFan
-        campaign={campaign}
-        sampleScanUrl={sampleScanUrl}
-        spread={active}
-      />
+      <div className={styles.fan}>
+        <PosterFan
+          campaign={campaign}
+          sampleScanUrl={sampleScanUrl}
+          spread={active}
+        />
+      </div>
 
       <div className={styles.body}>
         <div className={styles.nameRow}>
