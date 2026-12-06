@@ -247,4 +247,4 @@ phoneAndDown: `(max-width: calc(600 / 16 * 1rem))`
 
 tabletAndDown: `(max-width: calc(950 / 16 * 1rem))`
 
-laptopAndDown: `(max-width: calc( 1300 / 16 * 1rem))`
+laptopAndDown: `(max-width: calc(1300 / 16 * 1rem))`
