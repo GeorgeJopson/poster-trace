@@ -28,7 +28,14 @@ export default defineConfig({
         "netlify/functions/**/*.{ts,mts}",
         "src/**/*.{ts,tsx}",
       ],
-      exclude: ["netlify/database/migrations/**", "**/*.d.ts"],
+      exclude: [
+        "netlify/database/migrations/**",
+        "**/*.d.ts",
+        // Its .references() and index callbacks only run under drizzle-kit.
+        "infrastructure/db/schema.ts",
+        // One call to Better Auth's createAuthClient(), with nothing of ours in it.
+        "infrastructure/auth/authClient.ts",
+      ],
       // Today's coverage, so it can't regress: raise these as gaps close
       // (#115). src/ (#122) and di/ (#121) have none until they're tested.
       thresholds: {
@@ -51,10 +58,10 @@ export default defineConfig({
           branches: 100,
         },
         "infrastructure/**": {
-          lines: 67.61,
-          statements: 68.32,
-          functions: 65.65,
-          branches: 66.66,
+          lines: 100,
+          statements: 100,
+          functions: 100,
+          branches: 100,
         },
         "netlify/functions/**": {
           lines: 79.26,
