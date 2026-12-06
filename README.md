@@ -93,9 +93,10 @@ npm run test:e2e         # end-to-end tests with Playwright
 npm run test:all         # all of the above, stopping at the first failure
 ```
 
-`npm run test:db` starts a Postgres container in Docker on port 54329, applies
-every migration from the baseline up, runs the tests and removes the
-container, even if they fail. To use another database instead, set
+`npm run test:db` starts a Postgres container in Docker, on a free port
+Docker picks, applies every migration from the baseline up, runs the tests
+and removes the container, even if they fail. Each run gets its own
+container, so several checkouts can run it at once. To use another database instead, set
 `TEST_DATABASE_URL` (it must be on localhost, and its schema is dropped and
 recreated):
 
@@ -103,9 +104,11 @@ recreated):
 TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/test npm run test:db
 ```
 
-`npm run test:e2e` resets the local development database (`npm run db:reset`),
-which deletes its data, then runs the tests. They reuse the `netlify dev`
-server on port 3000 if one is running, or start their own:
+`npm run test:e2e` resets this checkout's local development database
+(`npm run db:reset`), which deletes its data, then runs the tests against a
+`netlify dev` of their own, started on free ports rather than 3000 and 3001.
+They never reuse a server that's already running, which could belong to
+another checkout:
 
 ```bash
 npx playwright install chromium   # once
@@ -114,6 +117,19 @@ npm run test:e2e
 
 They sign up their own users, and don't cover Google sign-in or the content
 of the password reset email.
+
+Separate checkouts, such as git worktrees, can run `npm run test:all` at the
+same time: each uses its own ports, its own Docker container and its own
+local database. A worktree needs its own `.env` (copy the main checkout's),
+because gitignored files aren't shared. Running `npm run test:e2e` in a
+checkout where you're also running `netlify dev` still resets that
+checkout's database, which the two share.
+
+`npm run test:e2e` gives a checkout that has no `.netlify/state.json` its own
+one, holding only the main checkout's `siteId`. Without it, the Netlify CLI
+searches the folders above for one, finds the main checkout's (worktrees live
+inside it, under `.claude/worktrees/`) and would reset the database of a
+`netlify dev` running there.
 
 ### Coverage and mutation testing
 
