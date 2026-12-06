@@ -12,8 +12,7 @@ import { clearDatabase } from "./seeding";
 /**
  * Gives the test file an in-process Postgres (PGlite) with every migration
  * applied, emptied before each test (ADR-0023). It's made once per file, as
- * starting one takes longer than a test, from the migrated snapshot that
- * `pgliteSnapshot.ts` saves once per run. Call it before the file's own
+ * starting one takes longer than a test. Call it before the file's own
  * `beforeEach`, which can then insert users into `testDb.db`.
  */
 export function setUpTestDb(): { readonly db: Db } {

@@ -3,8 +3,6 @@ import { configDefaults, defineConfig } from "vitest/config";
 
 const DB_TESTS = "tests/**/*.db.test.ts";
 
-// Stryker (stryker.config.json) runs every project in this config, but the db
-// project's global setup needs a database, so leave it out under Stryker.
 const UNDER_STRYKER = Boolean(process.env.STRYKER_MUTATOR_WORKER);
 
 export default defineConfig({
@@ -28,10 +26,8 @@ export default defineConfig({
           // npm test: everything that runs without a database. End-to-end
           // tests run with Playwright (npm run test:e2e).
           name: "unit",
-          // Migrates a PGlite database once for the service tests to load.
           globalSetup: ["tests/support/pgliteSnapshot.ts"],
-          // .claude/ holds Claude Code's worktrees and .stryker-tmp/ Stryker's
-          // sandboxes, each a copy of the repo.
+          // .claude/ holds Claude Code's worktrees, each a copy of the repo.
           exclude: [
             ...configDefaults.exclude,
             ".claude/**",

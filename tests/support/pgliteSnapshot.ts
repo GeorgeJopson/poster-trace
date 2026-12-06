@@ -9,18 +9,10 @@ import { applyMigrations } from "./migrations";
 
 declare module "vitest" {
   export interface ProvidedContext {
-    /** A PGlite data directory with every migration applied, as a tarball. */
     pgliteSnapshotPath: string;
   }
 }
 
-/**
- * Global setup for the unit tests: makes a PGlite database, applies every
- * migration and saves its data directory once, so each service test file
- * loads that snapshot (see `setUpTestDb`) rather than paying for a fresh
- * `initdb` and the migrations. A fresh PGlite takes most of a second, and
- * the mutation tests rerun the service test files once per mutant.
- */
 export default async function setup(project: TestProject) {
   const client = new PGlite();
   let snapshot: Blob;
