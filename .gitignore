@@ -46,6 +46,7 @@ TODO.md
 /.agents/
 /.claude/*
 !/.claude/skills/
+/.claude/skills/netlify-*/
 /.windsurf/
 /skills-lock.json
 
