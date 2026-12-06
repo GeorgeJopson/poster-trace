@@ -39,6 +39,14 @@ Rules for review. Lint already enforces which layer may import which (`eslint.co
 - **Forms validate through `@application/validation`**, not by calling domain factories. They may read domain constants such as `CampaignTarget.MAX_LENGTH` and `QrPlacement.RANGES`.
 - **Client Components reach auth through `@clientApplication`.**
 - **Per-request caching** (React `cache()`) lives in presentation, because services are process-wide singletons.
+- **Component placement.** A component that could be used on more than one page lives in `src/components/<Name>/` (`Name.tsx`, `Name.module.css`, `index.ts`); one used by a single page lives in that route's `_components/`. Each component owns its CSS module, even if that repeats a few rules.
+- **Small components.** When a component's JSX gets hard to take in at a glance, split it into named sub-components kept in the same file and not exported, until another file needs them.
+- **Reuse.** A UI pattern that repeats, or is plainly generic (a numbered badge, a lifting button), becomes a shared component in `src/components` rather than inline markup.
+- **CSS before JS for presentation.** Visual effects use CSS where the platform can do it, including new CSS features with a fallback for browsers that lack them, rather than values computed in JS and passed down as props.
+
+## Ported code
+
+- **Code ported from a prototype is reviewed as new code.** The prototype is a design reference, not an exemption: its shortcuts, disable directives and hard-coded values are findings like any other.
 
 ## Tests
 
