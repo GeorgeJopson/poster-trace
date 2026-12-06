@@ -28,6 +28,40 @@ test("shows how it works, with the four steps in order", async ({ page }) => {
   }
 });
 
+test("tilts each sticker its own way, 1° to 3.5° either way", async ({
+  page,
+}) => {
+  const stickers = [
+    page.getByRole("heading", { level: 2, name: "How it works" }),
+    page.getByRole("heading", { level: 2, name: "I'm putting posters up" }),
+    page.getByText("Got helpers?", { exact: true }),
+  ];
+  const loadTilts = async () => {
+    await page.goto("/dashboard");
+    const tilts: number[] = [];
+    for (const sticker of stickers) {
+      const rotate = await sticker.evaluate(
+        (el) => getComputedStyle(el).rotate,
+      );
+      tilts.push(parseFloat(rotate));
+    }
+    return tilts;
+  };
+
+  const first = await loadTilts();
+  const second = await loadTilts();
+
+  for (const tilt of [...first, ...second]) {
+    expect(Math.abs(tilt)).toBeGreaterThanOrEqual(1);
+    expect(Math.abs(tilt)).toBeLessThanOrEqual(3.5);
+  }
+  // Each sticker gets its own tilt, and a new one on every load.
+  expect(new Set(first).size).toBe(stickers.length);
+  for (const [i, tilt] of first.entries()) {
+    expect(second[i]).not.toBe(tilt);
+  }
+});
+
 test("offers registering posters, with a QR code for helpers", async ({
   page,
 }) => {

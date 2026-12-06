@@ -1,6 +1,5 @@
 import { getCampaignService, getPosterService } from "@di/container";
 import CentralColumn from "@/components/CentralColumn";
-import { randomStickerTilt } from "@/components/Sticker";
 import { withSignInRedirect } from "@/utils/withSignInRedirect";
 
 import styles from "./Dashboard.module.css";
@@ -18,17 +17,10 @@ export default async function DashboardPage() {
   return (
     <CentralColumn>
       <div className={styles.wrapper}>
-        {/* Tilts are picked here, on the server, so each request gets new
-            ones without a hydration mismatch. */}
-        <HowItWorks tilt={randomStickerTilt()} />
+        <HowItWorks />
         <div className={styles.twoColumns}>
           <CampaignList campaigns={campaigns} sampleScanUrl={sampleScanUrl} />
-          <RegisterPanel
-            tilts={{
-              heading: randomStickerTilt(),
-              helpers: randomStickerTilt(),
-            }}
-          />
+          <RegisterPanel />
         </div>
       </div>
     </CentralColumn>
