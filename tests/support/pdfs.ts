@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { degrees, PDFDocument } from "pdf-lib";
 
 import { PosterDesignImageRules } from "@domain/campaign/design/PosterDesignImageRules";
 
@@ -9,19 +9,36 @@ export const A4_SIZE: [number, number] = [
 ];
 
 /**
- * A PDF with `pageCount` pages of `width` x `height` points (portrait A4 by
- * default), each with a square drawn on it (pdf-lib can't embed a page with no
- * content).
+ * A PDF with `pageCount` pages (which may be none) of `width` x `height`
+ * points (portrait A4 by default), each with a square drawn on it (pdf-lib
+ * can't embed a page with no content) and a /Rotate of `rotation` degrees.
  */
 export async function makePdf(
   pageCount = 1,
   [width, height]: [number, number] = A4_SIZE,
+  { rotation = 0 }: { rotation?: number } = {},
 ): Promise<Uint8Array<ArrayBuffer>> {
   const pdf = await PDFDocument.create();
   for (let i = 0; i < pageCount; i++) {
-    pdf.addPage([width, height]).drawRectangle({ width: 10, height: 10 });
+    const page = pdf.addPage([width, height]);
+    page.drawRectangle({ width: 10, height: 10 });
+    page.setRotation(degrees(rotation));
   }
-  return (await pdf.save()) as Uint8Array<ArrayBuffer>;
+  // Without this, pdf-lib gives a PDF with no pages a blank one.
+  return (await pdf.save({ addDefaultPage: false })) as Uint8Array<ArrayBuffer>;
+}
+
+/**
+ * A valid one-page portrait A4 PDF, padded with spaces after its end to
+ * exactly `size` bytes.
+ */
+export async function makePdfOfSize(
+  size: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const pdf = await makePdf();
+  const padded = new Uint8Array(size).fill(" ".charCodeAt(0));
+  padded.set(pdf);
+  return padded;
 }
 
 /** `content` uploaded as a poster design image, typed as a PDF unless `type` says otherwise. */

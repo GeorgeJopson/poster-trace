@@ -1,12 +1,13 @@
-import { degrees, PDFDocument } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 
 import { getValidationMessage } from "@application/validation/getValidationMessage";
 import { validateCampaignTarget } from "@application/validation/validateCampaignTarget";
 import { validatePosterDesignImage } from "@application/validation/validatePosterDesignImage";
+import { PosterDesignImageRules } from "@domain/campaign/design/PosterDesignImageRules";
 import { ValidationError } from "@domain/shared/ValidationError";
 
-import { A4_SIZE, makePdf } from "../support/pdfs";
+import { A4_SIZE, makePdf, makePdfOfSize } from "../support/pdfs";
 
 describe("getValidationMessage", () => {
   it("returns null when the check passes", () => {
@@ -61,6 +62,29 @@ describe("validatePosterDesignImage", () => {
     });
   });
 
+  it("passes a PDF of exactly 5 MB", async () => {
+    const pdf = await makePdfOfSize(PosterDesignImageRules.MAX_SIZE_BYTES);
+
+    expect((await validatePosterDesignImage(file(pdf))).error).toBeNull();
+  });
+
+  it("rethrows an error that isn't a validation error", async () => {
+    // As when the picked file has changed on disk since it was picked.
+    const readError = new DOMException("Can't read file", "NotReadableError");
+    class UnreadableFile extends Blob {
+      override slice() {
+        return this;
+      }
+      override arrayBuffer(): Promise<ArrayBuffer> {
+        return Promise.reject(readError);
+      }
+    }
+
+    await expect(
+      validatePosterDesignImage(new UnreadableFile(["%PDF-1.7"])),
+    ).rejects.toBe(readError);
+  });
+
   it("gives a file's real format, not the type it was picked as", async () => {
     expect(
       await validatePosterDesignImage(file(await makePdf(1), "image/png")),
@@ -86,6 +110,11 @@ describe("validatePosterDesignImage", () => {
       "This PDF can't be read.",
     ],
     [
+      "a PDF with no pages",
+      async () => file(await makePdf(0)),
+      "The PDF must have exactly one page.",
+    ],
+    [
       "a PDF with two pages",
       async () => file(await makePdf(2)),
       "The PDF must have exactly one page.",
@@ -102,24 +131,13 @@ describe("validatePosterDesignImage", () => {
     ],
     [
       "a portrait A4 page with a /Rotate",
-      async () => {
-        const pdf = await PDFDocument.create();
-        const page = pdf.addPage(A4_SIZE);
-        page.drawRectangle({ width: 10, height: 10 });
-        page.setRotation(degrees(180));
-        return file(await pdf.save());
-      },
+      async () => file(await makePdf(1, A4_SIZE, { rotation: 180 })),
       "The PDF's page mustn't be rotated. Please save it without rotation.",
     ],
     [
       "a landscape page turned to show as portrait",
-      async () => {
-        const pdf = await PDFDocument.create();
-        const page = pdf.addPage([A4_SIZE[1], A4_SIZE[0]]);
-        page.drawRectangle({ width: 10, height: 10 });
-        page.setRotation(degrees(90));
-        return file(await pdf.save());
-      },
+      async () =>
+        file(await makePdf(1, [A4_SIZE[1], A4_SIZE[0]], { rotation: 90 })),
       "The PDF's page must be portrait A4 (210 x 297 mm).",
     ],
     [
