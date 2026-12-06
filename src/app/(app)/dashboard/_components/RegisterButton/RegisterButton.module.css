@@ -1,0 +1,27 @@
+/* The border, fill and hover come from the shared DashedButton. */
+
+/* Still wrapper that tracks the hover; the button inside lifts. */
+.hoverArea {
+  display: flex;
+  flex-direction: column;
+}
+
+.register {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 16px;
+  text-decoration: none;
+}
+
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.registerText {
+  font-family: var(--font-bungee), sans-serif;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}

@@ -9,11 +9,11 @@ const STEPS = [
   },
   {
     title: "Make posters",
-    text: "Add a poster design, then print as many posters as you need.",
+    text: "Add a poster design, then generate as many posters as you need.",
   },
   {
     title: "Put them up",
-    text: "Scan each poster as you put it up to log where it is.",
+    text: "Scan each poster with the register page as you put it up to log where it is.",
   },
   {
     title: "Watch the scans",
