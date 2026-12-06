@@ -310,7 +310,7 @@ describe("getCampaignAnalytics", () => {
     fixture.sessions.signInAs("bob");
     await expect(
       fixture.analyticsService.getCampaignAnalytics(campaignId),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
   });
 
   it.each([
@@ -319,7 +319,7 @@ describe("getCampaignAnalytics", () => {
   ])("throws NotFoundError for %s", async (_case, campaignId) => {
     await expect(
       fixture.analyticsService.getCampaignAnalytics(campaignId()),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
   });
 
   it("throws NotAuthenticatedError when signed out, whatever the input", async () => {

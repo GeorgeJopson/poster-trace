@@ -171,7 +171,7 @@ describe("createPosterDesign", () => {
         image: designUpload(a4Pdf),
         qrPlacement: QR_PLACEMENT,
       }),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
     expect(fixture.designImages.blobs.size).toBe(0);
   });
 
@@ -182,7 +182,7 @@ describe("createPosterDesign", () => {
           image: designUpload(a4Pdf),
           qrPlacement: QR_PLACEMENT,
         }),
-      ).rejects.toThrow(NotFoundError);
+      ).rejects.toThrow(new NotFoundError("Campaign not found"));
     }
   });
 });

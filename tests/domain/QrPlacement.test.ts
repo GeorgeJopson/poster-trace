@@ -34,7 +34,7 @@ describe("QrPlacement", () => {
     ["rotation", Number.NEGATIVE_INFINITY],
   ] as const)("rejects %s = %s", (name, value) => {
     expect(() => QrPlacement.create({ ...valid, [name]: value })).toThrow(
-      ValidationError,
+      new ValidationError(`Invalid QR code ${name}`),
     );
   });
 

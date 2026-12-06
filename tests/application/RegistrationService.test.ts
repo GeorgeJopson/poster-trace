@@ -91,7 +91,7 @@ describe("register", () => {
   ])("throws NotFoundError for %s", async (_case, posterId) => {
     await expect(
       fixture.registrationService.register(posterId(), "Gentle Swamp", null),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Poster not found"));
     // An unknown poster has no read path, so check the table itself.
     expect(await fixture.db.select().from(registration)).toEqual([]);
   });

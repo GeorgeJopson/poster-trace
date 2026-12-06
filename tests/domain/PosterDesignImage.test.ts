@@ -190,6 +190,6 @@ describe("PosterDesignImage.restore", () => {
   it("rejects a stored type that isn't allowed", () => {
     expect(() =>
       PosterDesignImage.restore(new Blob(["x"]), "image/png"),
-    ).toThrow(ValidationError);
+    ).toThrow(new ValidationError("Invalid poster design image type"));
   });
 });

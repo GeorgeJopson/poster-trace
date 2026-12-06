@@ -9,10 +9,10 @@ import { UserId } from "@domain/user/UserId";
 const UUID = "3f2b8c1e-5d4a-4e6f-9a7b-1c2d3e4f5a6b";
 
 describe.each([
-  ["CampaignId", CampaignId],
-  ["PosterDesignId", PosterDesignId],
-  ["PosterId", PosterId],
-])("%s", (_name, Id) => {
+  ["CampaignId", CampaignId, "Invalid campaign id"],
+  ["PosterDesignId", PosterDesignId, "Invalid poster design id"],
+  ["PosterId", PosterId, "Invalid poster id"],
+])("%s", (_name, Id, message) => {
   it("generates distinct UUIDs", () => {
     const a = Id.generate();
     const b = Id.generate();
@@ -35,7 +35,7 @@ describe.each([
     UUID.toUpperCase(),
   ])("rejects %j", (raw) => {
     expect(Id.parse(raw)).toBeNull();
-    expect(() => Id.from(raw)).toThrow(ValidationError);
+    expect(() => Id.from(raw)).toThrow(new ValidationError(message));
   });
 });
 
@@ -45,6 +45,8 @@ describe("UserId", () => {
   });
 
   it("rejects empty ids", () => {
-    expect(() => UserId.from("")).toThrow(ValidationError);
+    expect(() => UserId.from("")).toThrow(
+      new ValidationError("Invalid user id"),
+    );
   });
 });
