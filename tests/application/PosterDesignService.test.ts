@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NotAuthenticatedError } from "@application/errors/NotAuthenticatedError";
 import { CampaignId } from "@domain/campaign/CampaignId";
@@ -204,11 +204,16 @@ describe("getMyPosterDesignImage", () => {
   });
 
   it.each(["1", "not-a-uuid"])(
-    "returns null for the non-UUID id %j",
+    "returns null for the non-UUID id %j without looking it up",
     async (id) => {
+      const findDesignImageForOwner = vi.spyOn(
+        fixture.campaigns,
+        "findDesignImageForOwner",
+      );
       expect(
         await fixture.posterDesignService.getMyPosterDesignImage(id),
       ).toBeNull();
+      expect(findDesignImageForOwner).not.toHaveBeenCalled();
     },
   );
 
