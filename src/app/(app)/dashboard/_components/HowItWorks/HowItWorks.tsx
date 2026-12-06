@@ -22,10 +22,10 @@ const STEPS = [
 ];
 
 /** The steps of running a campaign, in order, under a sticker heading. */
-export default function HowItWorks({ tilt }: { tilt: number }) {
+export default function HowItWorks() {
   return (
     <section aria-labelledby="how-it-works">
-      <Sticker as="h2" id="how-it-works" tilt={tilt} className={styles.heading}>
+      <Sticker as="h2" id="how-it-works" className={styles.heading}>
         How it works
       </Sticker>
       <ol className={styles.steps}>

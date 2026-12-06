@@ -31,21 +31,12 @@ function RegisterQr() {
 /**
  * The "I'm putting posters up" panel, for owners and helpers out putting
  * posters up: Register a poster, then "Got helpers?" with a QR code and a
- * share button. Pick the tilts on the server (see `randomStickerTilt`).
+ * share button.
  */
-export default function RegisterPanel({
-  tilts,
-}: {
-  tilts: { heading: number; helpers: number };
-}) {
+export default function RegisterPanel() {
   return (
     <section className={styles.panel} aria-labelledby="putting-posters-up">
-      <Sticker
-        as="h2"
-        id="putting-posters-up"
-        tilt={tilts.heading}
-        className={styles.tab}
-      >
+      <Sticker as="h2" id="putting-posters-up" className={styles.tab}>
         I&apos;m putting posters up
       </Sticker>
       <RegisterButton />
@@ -55,7 +46,7 @@ export default function RegisterPanel({
       </p>
 
       <div className={styles.helpers}>
-        <Sticker as="p" tilt={tilts.helpers} size="small">
+        <Sticker as="p" size="small">
           Got helpers?
         </Sticker>
         <p className={styles.helperText}>
