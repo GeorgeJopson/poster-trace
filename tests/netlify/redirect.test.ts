@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RedirectContext } from "../../netlify/functions/redirect.mjs";
+import { DEPLOY_STORE, PRODUCTION_STORE } from "../support/fakeScanTargetBlobs";
 
 // Loaded afresh for each test, as it keeps its database client for the life
 // of the Lambda.
@@ -27,49 +28,11 @@ const { neon, getDatabase } = vi.hoisted(() => ({
 vi.mock("@neondatabase/serverless", () => ({ neon }));
 vi.mock("@netlify/database", () => ({ getDatabase }));
 
-/**
- * Stands in for Netlify Blobs: each store's entries, keyed like the adapter's
- * test, a site-wide store by its region and name, a deploy store by its name.
- * `blobs.failReads` and `blobs.failWrites` make every read or write throw.
- */
-const blobs = vi.hoisted(() => ({
-  stores: new Map<string, Map<string, string>>(),
-  reads: 0,
-  failReads: false,
-  failWrites: false,
-}));
-vi.mock("@netlify/blobs", () => {
-  function store(id: string) {
-    return {
-      async get(key: string, { type }: { type: string }) {
-        blobs.reads += 1;
-        if (blobs.failReads) throw new Error("Blobs is down");
-        if (type !== "text") throw new Error(`Unexpected type ${type}`);
-        return blobs.stores.get(id)?.get(key) ?? null;
-      },
-      async set(
-        key: string,
-        value: string,
-        { onlyIfNew }: { onlyIfNew?: boolean } = {},
-      ) {
-        if (blobs.failWrites) throw new Error("Blobs is down");
-        const entries = blobs.stores.get(id) ?? new Map<string, string>();
-        blobs.stores.set(id, entries);
-        if (onlyIfNew && entries.has(key)) return { modified: false };
-        entries.set(key, value);
-        return { modified: true };
-      },
-    };
-  }
-  return {
-    getStore: ({ name, region }: { name: string; region?: string }) =>
-      store(`site:${region ?? "us-east-2"}/${name}`),
-    getDeployStore: ({ name }: { name: string }) => store(`deploy:${name}`),
-  };
-});
-
-const PRODUCTION_STORE = "site:eu-central-1/scan-targets-production";
-const DEPLOY_STORE = "deploy:scan-targets";
+// Netlify Blobs, faked. Made in vi.hoisted so the mock and the test share one.
+const blobs = await vi.hoisted(async () =>
+  (await import("../support/fakeScanTargetBlobs")).fakeScanTargetBlobs(),
+);
+vi.mock("@netlify/blobs", () => blobs.module);
 
 const POSTER_ID = "6f1c2a4e-8b3d-4f7a-9c2e-1d5b7a9e3f40";
 const TARGET = "https://example.com/";
@@ -104,7 +67,7 @@ function copiedTarget(posterId: string, store = PRODUCTION_STORE) {
  * once the work left running has finished.
  */
 async function scan(
-  posterId: string,
+  posterId: string | undefined,
   {
     headers = {},
     deployContext = "production",
@@ -139,10 +102,7 @@ beforeEach(async () => {
   getDatabase.mockImplementation(() => ({ sql: runQuery }));
   vi.stubEnv("NETLIFY_DB_DRIVER", "serverless");
   vi.stubEnv("NETLIFY_DB_URL", "postgres://neon.example/db");
-  blobs.stores.clear();
-  blobs.reads = 0;
-  blobs.failReads = false;
-  blobs.failWrites = false;
+  blobs.reset();
   fetchPage.mockReset();
   fetchPage.mockResolvedValue(
     new Response("<h1>Poster not found</h1>", {
@@ -314,6 +274,40 @@ describe("connecting to the database", () => {
     expect(getDatabase).toHaveBeenCalled();
     expect(inserts()).toHaveLength(1);
   });
+
+  it("tries @netlify/database again on the next scan if it fails to load", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("NETLIFY_DB_DRIVER", "server");
+    copyTarget(POSTER_ID, TARGET, DEPLOY_STORE);
+    getDatabase.mockImplementationOnce(() => {
+      throw new Error("NETLIFY_DB_URL is missing");
+    });
+
+    await scan(POSTER_ID, { deployContext: "dev" });
+    await scan(POSTER_ID, { deployContext: "dev" });
+
+    expect(error).toHaveBeenCalledWith(
+      `Couldn't record a scan of poster ${POSTER_ID}`,
+      expect.objectContaining({ message: "NETLIFY_DB_URL is missing" }),
+    );
+    expect(getDatabase).toHaveBeenCalledTimes(2);
+    expect(inserts()).toHaveLength(1);
+  });
+
+  it("logs a scan it can't record because NETLIFY_DB_URL isn't set, still redirecting", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("NETLIFY_DB_URL", "");
+    copyTarget(POSTER_ID, TARGET);
+
+    const response = await scan(POSTER_ID);
+
+    expect(response.headers.get("Location")).toBe(TARGET);
+    expect(neon).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(
+      `Couldn't record a scan of poster ${POSTER_ID}`,
+      expect.objectContaining({ message: "NETLIFY_DB_URL isn't set" }),
+    );
+  });
 });
 
 describe("scanning a poster that doesn't exist", () => {
@@ -340,6 +334,7 @@ describe("scanning a poster that doesn't exist", () => {
   it.each([
     ["a malformed id", "not-a-poster"],
     ["an upper-case UUID", POSTER_ID.toUpperCase()],
+    ["a missing id", undefined],
   ])(
     "treats %s as not found without reading the copy or querying",
     async (_name, posterId) => {
@@ -351,6 +346,18 @@ describe("scanning a poster that doesn't exist", () => {
       expect(blobs.stores.size).toBe(0);
     },
   );
+
+  it("serves the page as HTML if it doesn't say what it is", async () => {
+    fetchPage.mockResolvedValue(
+      new Response(new TextEncoder().encode("<h1>Poster not found</h1>")),
+    );
+
+    const response = await scan(POSTER_ID);
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Content-Type")).toBe("text/html");
+    expect(await response.text()).toBe("<h1>Poster not found</h1>");
+  });
 
   it("passes on only the headers access protection checks", async () => {
     await scan(POSTER_ID, {

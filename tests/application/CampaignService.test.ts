@@ -144,7 +144,7 @@ describe("updateCampaign", () => {
     fixture.sessions.signInAs("bob");
     await expect(
       fixture.campaignService.updateCampaign(id, CAMPAIGN_FIELDS),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
     fixture.sessions.signInAs("alice");
     expect(await fixture.campaignService.getMyCampaign(id)).toMatchObject({
       name: "Campaign",
@@ -154,13 +154,13 @@ describe("updateCampaign", () => {
   it("throws NotFoundError for a non-UUID or unknown id", async () => {
     await expect(
       fixture.campaignService.updateCampaign("1", CAMPAIGN_FIELDS),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
     await expect(
       fixture.campaignService.updateCampaign(
         CampaignId.generate(),
         CAMPAIGN_FIELDS,
       ),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
   });
 
   it("copies a changed target to every poster of the campaign, for the scan redirect", async () => {
@@ -222,12 +222,17 @@ describe("updateCampaign", () => {
     await fixture.addPosters(id, designId, 1);
     fixture.scanTargets.fail = true;
 
-    await expect(
-      fixture.campaignService.updateCampaign(id, {
-        name: "Renamed",
-        target: "https://example.com/new",
-      }),
-    ).rejects.toThrow(ScanTargetCopyError);
+    const updating = fixture.campaignService.updateCampaign(id, {
+      name: "Renamed",
+      target: "https://example.com/new",
+    });
+
+    await expect(updating).rejects.toThrow(ScanTargetCopyError);
+    await expect(updating).rejects.toMatchObject({
+      message:
+        "Your changes were saved, but your posters may still send scanners to the old target. Save again to retry.",
+      cause: new Error("Couldn't copy the targets"),
+    });
 
     expect(await fixture.campaignService.getMyCampaign(id)).toMatchObject({
       name: "Renamed",

@@ -56,9 +56,7 @@ async function getPdfImageDetails(
   Pick<PosterDesignImageDetails, "pageCount" | "pageSize" | "pageRotation">
 > {
   try {
-    const pdf = await PDFDocument.load(await file.arrayBuffer(), {
-      updateMetadata: false,
-    });
+    const pdf = await PDFDocument.load(await file.arrayBuffer());
     const pageCount = pdf.getPageCount();
     if (pageCount === 0) return { pageCount };
     const page = pdf.getPage(0);

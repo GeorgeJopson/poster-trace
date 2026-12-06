@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Campaign } from "@domain/campaign/Campaign";
 import { CampaignTarget } from "@domain/campaign/CampaignTarget";
@@ -28,6 +28,10 @@ beforeEach(async () => {
   blobStore = new FakeBlobStore(() => now);
   repository = new DrizzleCampaignRepository(db, blobStore);
   cleanup = new OrphanedDesignImageCleanup(db, blobStore, () => now);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 /** Saves a campaign with one design, whose image is stored now. */
@@ -106,6 +110,17 @@ describe("OrphanedDesignImageCleanup.run", () => {
     expect([...blobStore.blobs.keys()].sort()).toEqual(
       [inUse, "recent"].sort(),
     );
+  });
+
+  it("measures an image's age by the system clock when given no clock", async () => {
+    await addOrphan("old");
+    now = after(12);
+    await addOrphan("recent");
+    vi.useFakeTimers({ now: after(30), toFake: ["Date"] });
+    const systemClockCleanup = new OrphanedDesignImageCleanup(db, blobStore);
+
+    expect(await systemClockCleanup.run()).toBe(1);
+    expect([...blobStore.blobs.keys()]).toEqual(["recent"]);
   });
 
   it("does nothing when the store is empty", async () => {

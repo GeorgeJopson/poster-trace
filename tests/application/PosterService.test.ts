@@ -90,7 +90,10 @@ describe("generatePosters", () => {
     expect((await storedPosters()).map(({ id }) => id)).toEqual(
       sortedIds(generated),
     );
-    expect(error).toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(
+      "Couldn't copy the new posters' target",
+      new Error("Couldn't copy the targets"),
+    );
     error.mockRestore();
   });
 
@@ -120,7 +123,7 @@ describe("generatePosters", () => {
     fixture.sessions.signInAs("bob");
     await expect(
       fixture.posterService.generatePosters(campaignId, designId, 1),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Poster design not found"));
     expect(await storedPosters()).toEqual([]);
   });
 
@@ -130,7 +133,7 @@ describe("generatePosters", () => {
     } = await fixture.addCampaignWithDesigns(1);
     await expect(
       fixture.posterService.generatePosters(campaignId, otherDesignId, 1),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Poster design not found"));
     expect(await storedPosters()).toEqual([]);
   });
 
@@ -143,7 +146,7 @@ describe("generatePosters", () => {
     const [campaign, design] = ids();
     await expect(
       fixture.posterService.generatePosters(campaign, design, 1),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Poster design not found"));
   });
 });
 

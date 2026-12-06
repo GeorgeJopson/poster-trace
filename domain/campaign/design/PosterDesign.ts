@@ -14,28 +14,26 @@ export type PosterDesignProps = {
 
 /**
  * A design for a campaign's posters: an image with a QR code placed on it.
- * Part of the Campaign aggregate. A new design holds the image it was created
- * with; a restored one loads it on first use, as it can be large.
+ * Part of the Campaign aggregate. Its image is loaded on first use, as it can
+ * be large: a new design's loader hands back the image it was created with, a
+ * restored one's fetches it from storage.
  */
 export class PosterDesign {
   readonly id: PosterDesignId;
   readonly qrPlacement: QrPlacement;
   private readonly imageLoader: PosterDesignImageLoader;
+  private loadedImage?: PosterDesignImage;
   private loading?: Promise<PosterDesignImage>;
 
-  private constructor(
-    { id, qrPlacement, imageLoader }: PosterDesignProps,
-    private loadedImage?: PosterDesignImage,
-  ) {
+  private constructor({ id, qrPlacement, imageLoader }: PosterDesignProps) {
     this.id = id;
     this.qrPlacement = qrPlacement;
     this.imageLoader = imageLoader;
   }
 
   /**
-   * The design's image. A new design has it in memory; a restored one fetches
-   * it on the first call and keeps it after that. Throws if a stored design's
-   * image is missing.
+   * The design's image, loaded on the first call and kept after that. Throws
+   * if a stored design's image is missing.
    */
   image(): Promise<PosterDesignImage> {
     if (this.loadedImage) return Promise.resolve(this.loadedImage);
@@ -47,14 +45,13 @@ export class PosterDesign {
     qrPlacement: QrPlacement,
     image: PosterDesignImage,
   ): PosterDesign {
-    return new PosterDesign(
-      {
-        id: PosterDesignId.generate(),
-        qrPlacement,
-        imageLoader: async () => image,
-      },
-      image,
-    );
+    // Its loader hands back the image it was given, so a new design reads its
+    // image the same way a restored one does.
+    return new PosterDesign({
+      id: PosterDesignId.generate(),
+      qrPlacement,
+      imageLoader: async () => image,
+    });
   }
 
   /** Rebuilds a stored design. Only repositories call this. */

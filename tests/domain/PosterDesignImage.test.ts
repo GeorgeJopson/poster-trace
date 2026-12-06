@@ -43,6 +43,10 @@ describe("PosterDesignImageRules", () => {
       "almost 1 mm too small",
       { width: A4.width - mm(0.99), height: A4.height - mm(0.99) },
     ],
+    ["exactly 1 mm too wide", { width: A4.width + mm(1), height: A4.height }],
+    ["exactly 1 mm too narrow", { width: A4.width - mm(1), height: A4.height }],
+    ["exactly 1 mm too tall", { width: A4.width, height: A4.height + mm(1) }],
+    ["exactly 1 mm too short", { width: A4.width, height: A4.height - mm(1) }],
   ])("accepts a page %s", (_case, pageSize) => {
     expect(() =>
       PosterDesignImageRules.assertValid(pdf({ pageSize })),
@@ -55,6 +59,8 @@ describe("PosterDesignImageRules", () => {
     ["A3", { width: 841.89, height: 1190.55 }],
     ["1.1 mm too wide", { width: A4.width + mm(1.1), height: A4.height }],
     ["1.1 mm too short", { width: A4.width, height: A4.height - mm(1.1) }],
+    ["1.001 mm too narrow", { width: A4.width - mm(1.001), height: A4.height }],
+    ["1.001 mm too tall", { width: A4.width, height: A4.height + mm(1.001) }],
     ["of unknown size", undefined],
   ])("rejects a page that's %s", (_case, pageSize) => {
     expect(() => PosterDesignImageRules.assertValid(pdf({ pageSize }))).toThrow(
@@ -190,6 +196,6 @@ describe("PosterDesignImage.restore", () => {
   it("rejects a stored type that isn't allowed", () => {
     expect(() =>
       PosterDesignImage.restore(new Blob(["x"]), "image/png"),
-    ).toThrow(ValidationError);
+    ).toThrow(new ValidationError("Invalid poster design image type"));
   });
 });

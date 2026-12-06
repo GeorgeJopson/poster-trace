@@ -3,7 +3,7 @@
  * else, so ids can't be used to probe other users' data.
  */
 export class NotFoundError extends Error {
-  constructor(message = "Not found") {
+  constructor(message: string) {
     super(message);
     this.name = "NotFoundError";
   }

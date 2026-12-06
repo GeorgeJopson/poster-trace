@@ -75,6 +75,14 @@ describe("ClientAuthService", () => {
     expect(onError).toHaveBeenCalledWith("Provider not found");
   });
 
+  it("signs out", async () => {
+    authClient.signOut.mockResolvedValue({ data: { success: true } });
+
+    await ClientAuthService.signOut();
+
+    expect(authClient.signOut).toHaveBeenCalledOnce();
+  });
+
   it("requests a password reset", async () => {
     authClient.requestPasswordReset.mockResolvedValue({
       data: {},

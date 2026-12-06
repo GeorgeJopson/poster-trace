@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
 import { NotAuthenticatedError } from "@application/errors/NotAuthenticatedError";
@@ -7,6 +8,7 @@ import { CampaignId } from "@domain/campaign/CampaignId";
 import type { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
 import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
+import { campaign } from "@infrastructure/db/schema";
 import { DrizzlePosterAnalyticsLookup } from "@infrastructure/repositories/DrizzlePosterAnalyticsLookup";
 
 import { insertScans, setCampaignCreatedAt } from "../support/seeding";
@@ -23,6 +25,10 @@ let campaignOfDesign: Map<PosterDesignId, CampaignId>;
 beforeEach(() => {
   fixture.now = new Date("2026-11-05T15:00:00.000Z");
   campaignOfDesign = new Map();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 /** Adds a design to the campaign, returning its id. */
@@ -114,6 +120,24 @@ describe("getCampaignAnalytics", () => {
           [0, 0, 0, 1],
         ],
       },
+    });
+  });
+
+  it("ends on today by the system clock when given no clock", async () => {
+    const { campaignId, designIds } = await addCampaign(1);
+    await addPoster(designIds[0], 1);
+    vi.useFakeTimers({
+      now: new Date("2026-11-04T08:00:00.000Z"),
+      toFake: ["Date"],
+    });
+    const service = new AnalyticsService(
+      fixture.sessions,
+      fixture.campaigns,
+      new DrizzlePosterAnalyticsLookup(fixture.db),
+    );
+
+    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+      scansOverTime: { days: ["2026-11-02", "2026-11-03", "2026-11-04"] },
     });
   });
 
@@ -310,7 +334,7 @@ describe("getCampaignAnalytics", () => {
     fixture.sessions.signInAs("bob");
     await expect(
       fixture.analyticsService.getCampaignAnalytics(campaignId),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
   });
 
   it.each([
@@ -319,7 +343,30 @@ describe("getCampaignAnalytics", () => {
   ])("throws NotFoundError for %s", async (_case, campaignId) => {
     await expect(
       fixture.analyticsService.getCampaignAnalytics(campaignId()),
-    ).rejects.toThrow(NotFoundError);
+    ).rejects.toThrow(new NotFoundError("Campaign not found"));
+  });
+
+  it("throws NotFoundError if the campaign is deleted while it's read", async () => {
+    const { campaignId, designIds } = await addCampaign(1);
+    await addPoster(designIds[0], 1, "Station", at(51.5, -0.12));
+    // The campaign is deleted after the service loads it, but before it
+    // counts the daily scans.
+    class DeletingLookup extends DrizzlePosterAnalyticsLookup {
+      override async countDailyScans(id: CampaignId) {
+        await fixture.db.delete(campaign).where(eq(campaign.id, id));
+        return super.countDailyScans(id);
+      }
+    }
+    const service = new AnalyticsService(
+      fixture.sessions,
+      fixture.campaigns,
+      new DeletingLookup(fixture.db),
+      () => fixture.now,
+    );
+
+    await expect(service.getCampaignAnalytics(campaignId)).rejects.toThrow(
+      new NotFoundError("Campaign not found"),
+    );
   });
 
   it("throws NotAuthenticatedError when signed out, whatever the input", async () => {
