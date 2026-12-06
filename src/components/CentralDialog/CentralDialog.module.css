@@ -10,7 +10,7 @@
 }
 
 .content {
-  background-color: white;
+  background-color: var(--color-white);
   border-radius: 8px;
   top: 10%;
   left: 50%;

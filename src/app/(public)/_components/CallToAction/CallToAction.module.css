@@ -13,7 +13,7 @@
 }
 
 .boxHeader {
-  color: white;
+  color: var(--color-white);
   max-width: 23ch;
   text-align: center;
   line-height: 1.2;

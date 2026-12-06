@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:css": "stylelint \"**/*.css\"",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "netlify database migrations apply",
@@ -72,6 +73,7 @@
     "new-component": "^6.0.0",
     "postcss-custom-media": "^12.0.1",
     "prettier": "^3.9.6",
+    "stylelint": "^18.2.0",
     "tsx": "^4.23.13",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"

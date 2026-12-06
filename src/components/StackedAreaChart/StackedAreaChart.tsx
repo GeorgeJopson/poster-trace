@@ -94,11 +94,11 @@ export default function StackedAreaChart({
           accessibilityLayer
           margin={{ top: 8, right: 8, bottom: 24, left: 8 }}
         >
-          <CartesianGrid vertical={false} stroke="var(--grid-color)" />
+          <CartesianGrid vertical={false} stroke="var(--color-chart-grid)" />
           <XAxis
             dataKey={X_KEY}
             tickLine={false}
-            stroke="var(--axis-color)"
+            stroke="var(--color-chart-axis)"
             tickFormatter={formatTick}
             minTickGap={16}
             label={{ value: xLabel, position: "bottom", offset: 4 }}
@@ -107,11 +107,11 @@ export default function StackedAreaChart({
             allowDecimals={false}
             tickLine={false}
             axisLine={false}
-            stroke="var(--axis-color)"
+            stroke="var(--color-chart-axis)"
             label={{ value: yLabel, angle: -90, position: "insideLeft" }}
           />
           <Tooltip
-            cursor={{ stroke: "var(--axis-color)" }}
+            cursor={{ stroke: "var(--color-chart-axis)" }}
             labelFormatter={(x) => formatTooltipLabel(String(x))}
           />
           <Legend

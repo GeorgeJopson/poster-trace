@@ -15,7 +15,7 @@
   z-index: -1;
   background-color: color-mix(
     in oklab,
-    white var(--glass-opacity),
+    var(--color-white) var(--glass-opacity),
     transparent
   );
   backdrop-filter: blur(12px);

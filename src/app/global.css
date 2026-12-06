@@ -109,7 +109,29 @@ body {
   --color-yellow-900: oklch(42.1% 0.095 57.708);
   --color-yellow-950: oklch(28.6% 0.066 53.813);
 
+  --color-white: white;
+  --color-black: black;
+  --color-grey: rgb(128 128 128);
+
   --color-error: oklch(50.5% 0.213 27.518);
+  /* Destructive actions, such as the danger button. */
+  --color-danger: #b91c1c;
+  /* The particle button's shimmer. */
+  --color-shimmer: hsl(142deg 100% 90%);
+  /* The analytics charts' gridlines, and their axes and legend labels. */
+  --color-chart-grid: oklch(0% 0 0 / 0.1);
+  --color-chart-axis: oklch(40% 0 0);
+
+  /* Google's sign-in button, from its branding guidelines
+     (https://developers.google.com/identity/branding-guidelines). */
+  --color-google-border: #747775;
+  --color-google-text: #1f1f1f;
+  --color-google-disabled-background: #ffffff61;
+  --color-google-disabled-border: #1f1f1f1f;
+  /* Laid over the button, faintly, on hover, focus and press. */
+  --color-google-state: #303030;
+  --color-google-shadow-key: rgba(60, 64, 67, 0.3);
+  --color-google-shadow-ambient: rgba(60, 64, 67, 0.15);
   /* Secondary text, such as ids and placeholders. */
   --color-text-muted: oklch(45% 0 0);
   /* Hairline dividers, such as under the registration wizard's tabs. */
@@ -118,6 +140,8 @@ body {
   /* One shadow ramp for every background; only the shadow's colour changes.
      Override --shadow-color on an element (or :root) to re-tint it. */
   --shadow-color: 0deg 0% 63%;
+  /* A golden --shadow-color, for the landing page's analytics cards. */
+  --shadow-color-yellow: 52deg 90% 33%;
 
   --shadow-elevation-low:
     0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.4),

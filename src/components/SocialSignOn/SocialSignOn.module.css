@@ -5,14 +5,14 @@
   -webkit-user-select: none;
   -ms-user-select: none;
   -webkit-appearance: none;
-  background-color: WHITE;
+  background-color: var(--color-white);
   background-image: none;
-  border: 1px solid #747775;
+  border: 1px solid var(--color-google-border);
   -webkit-border-radius: 4px;
   border-radius: 4px;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
-  color: #1f1f1f;
+  color: var(--color-google-text);
   cursor: pointer;
   font-family: "Roboto", arial, sans-serif;
   font-size: 1rem;
@@ -82,8 +82,8 @@
 
 .button:disabled {
   cursor: default;
-  background-color: #ffffff61;
-  border-color: #1f1f1f1f;
+  background-color: var(--color-google-disabled-background);
+  border-color: var(--color-google-disabled-border);
 }
 
 .button:disabled .contents {
@@ -96,21 +96,21 @@
 
 .button:not(:disabled):active .state,
 .button:not(:disabled):focus .state {
-  background-color: #303030;
+  background-color: var(--color-google-state);
   opacity: 12%;
 }
 
 .button:not(:disabled):hover {
   -webkit-box-shadow:
-    0 1px 2px 0 rgba(60, 64, 67, 0.3),
-    0 1px 3px 1px rgba(60, 64, 67, 0.15);
+    0 1px 2px 0 var(--color-google-shadow-key),
+    0 1px 3px 1px var(--color-google-shadow-ambient);
   box-shadow:
-    0 1px 2px 0 rgba(60, 64, 67, 0.3),
-    0 1px 3px 1px rgba(60, 64, 67, 0.15);
+    0 1px 2px 0 var(--color-google-shadow-key),
+    0 1px 3px 1px var(--color-google-shadow-ambient);
 }
 
 .button:not(:disabled):hover .state {
-  background-color: #303030;
+  background-color: var(--color-google-state);
   opacity: 8%;
 }
 

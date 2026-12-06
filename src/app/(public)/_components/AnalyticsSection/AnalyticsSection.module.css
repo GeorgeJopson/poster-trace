@@ -19,9 +19,9 @@
 
 .imageCard {
   padding: 12px;
-  background-color: white;
+  background-color: var(--color-white);
   border-radius: 8px;
-  --shadow-color: 52deg 90% 33%;
+  --shadow-color: var(--shadow-color-yellow);
   box-shadow: var(--shadow-elevation-low);
   display: flex;
   justify-content: center;

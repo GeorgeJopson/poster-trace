@@ -5,14 +5,15 @@ import { useEffect, useRef } from "react";
 import type { Map as MaplibreMap, Marker } from "maplibre-gl";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
-import MapLibreMap, { type MapLibre } from "@/components/MapLibreMap";
+import MapLibreMap, {
+  MAP_COLOURS,
+  type MapLibre,
+} from "@/components/MapLibreMap";
 
 import styles from "./PosterLocationMap.module.css";
 
 /** Street level, close enough to pick out the poster's spot. */
 const ZOOM = 17;
-/** The scan map's poster colour. */
-const PIN_COLOUR = "rgb(178, 24, 43)";
 
 interface PosterLocationMapProps {
   location: RegistrationLocationInput;
@@ -57,7 +58,10 @@ export default function PosterLocationMap({
   // Called with the latest props, so a fix taken while the map loads counts.
   function addPin(loadedMap: MaplibreMap, maplibre: MapLibre) {
     const at: [number, number] = [location.longitude, location.latitude];
-    const pin = new maplibre.Marker({ color: PIN_COLOUR, draggable: editable })
+    const pin = new maplibre.Marker({
+      color: MAP_COLOURS.poster,
+      draggable: editable,
+    })
       .setLngLat(at)
       .addTo(loadedMap);
     pin.on("dragend", () => {

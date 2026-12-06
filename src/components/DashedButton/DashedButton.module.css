@@ -2,7 +2,7 @@
    spring (useLift in utils/springs). */
 .dashed {
   border: 2px dashed var(--color-green-700);
-  background: rgb(255 255 255 / 0.82);
+  background: color-mix(in srgb, var(--color-white) 82%, transparent);
   color: var(--color-green-950);
   cursor: pointer;
   transition:
@@ -14,6 +14,6 @@
 .dashed:hover,
 .dashed:focus-visible {
   border-color: var(--color-green-900);
-  background: rgb(255 255 255 / 0.96);
+  background: color-mix(in srgb, var(--color-white) 96%, transparent);
   box-shadow: var(--shadow-elevation-medium);
 }

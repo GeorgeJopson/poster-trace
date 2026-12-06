@@ -4,7 +4,7 @@
   align-items: center;
   padding: 14px 20px;
   border-radius: 16px;
-  background: white;
+  background: var(--color-white);
   box-shadow: var(--shadow-elevation-low);
 }
 
