@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
@@ -7,6 +8,7 @@ import { CampaignId } from "@domain/campaign/CampaignId";
 import type { PosterDesignId } from "@domain/campaign/design/PosterDesignId";
 import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
+import { campaign } from "@infrastructure/db/schema";
 import { DrizzlePosterAnalyticsLookup } from "@infrastructure/repositories/DrizzlePosterAnalyticsLookup";
 
 import { insertScans, setCampaignCreatedAt } from "../support/seeding";
@@ -320,6 +322,29 @@ describe("getCampaignAnalytics", () => {
     await expect(
       fixture.analyticsService.getCampaignAnalytics(campaignId()),
     ).rejects.toThrow(new NotFoundError("Campaign not found"));
+  });
+
+  it("throws NotFoundError if the campaign is deleted while it's read", async () => {
+    const { campaignId, designIds } = await addCampaign(1);
+    await addPoster(designIds[0], 1, "Station", at(51.5, -0.12));
+    // The campaign is deleted after the service loads it, but before it
+    // counts the daily scans.
+    class DeletingLookup extends DrizzlePosterAnalyticsLookup {
+      override async countDailyScans(id: CampaignId) {
+        await fixture.db.delete(campaign).where(eq(campaign.id, id));
+        return super.countDailyScans(id);
+      }
+    }
+    const service = new AnalyticsService(
+      fixture.sessions,
+      fixture.campaigns,
+      new DeletingLookup(fixture.db),
+      () => fixture.now,
+    );
+
+    await expect(service.getCampaignAnalytics(campaignId)).rejects.toThrow(
+      new NotFoundError("Campaign not found"),
+    );
   });
 
   it("throws NotAuthenticatedError when signed out, whatever the input", async () => {
