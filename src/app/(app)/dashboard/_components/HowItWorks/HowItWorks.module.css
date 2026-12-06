@@ -1,0 +1,42 @@
+/* Room between the sticker heading and the steps. */
+.heading {
+  margin-bottom: 16px;
+}
+
+.steps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 20px;
+}
+
+.step {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-green-700);
+  color: white;
+  font-family: var(--font-bungee), sans-serif;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.stepTitle {
+  font-weight: 800;
+  color: var(--color-green-950);
+}
+
+.stepText {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
