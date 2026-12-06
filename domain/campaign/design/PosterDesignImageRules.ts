@@ -7,6 +7,15 @@ const PDF_HEADER = "%PDF-";
 /** PDF points (1/72 inch) in a millimetre. */
 const POINTS_PER_MM = 72 / 25.4;
 
+/**
+ * How far apart two lengths in points are, in millimetres to the nearest
+ * micrometre. Rounding means a side exactly 1 mm off A4 measures 1 mm, not a
+ * hair over from floating-point error in the conversion.
+ */
+function mmApart(a: number, b: number): number {
+  return Math.round((Math.abs(a - b) / POINTS_PER_MM) * 1000) / 1000;
+}
+
 /** A format a poster design's image can be, as its MIME type. */
 export type PosterDesignImageType =
   (typeof PosterDesignImageRules.ALLOWED_TYPES)[number];
@@ -47,8 +56,11 @@ export class PosterDesignImageRules {
     height: 297 * POINTS_PER_MM,
   };
 
-  /** How far each side may be from A4's, for rounding by the tool that made it. */
-  static readonly A4_TOLERANCE = 1 * POINTS_PER_MM;
+  /**
+   * How far each side may be from A4's, in millimetres, for rounding by the
+   * tool that made it.
+   */
+  static readonly A4_TOLERANCE_MM = 1;
 
   static isAllowedType(type: string | null): type is PosterDesignImageType {
     return (
@@ -57,10 +69,10 @@ export class PosterDesignImageRules {
   }
 
   static isA4(size: PageSize): boolean {
-    const { A4, A4_TOLERANCE } = PosterDesignImageRules;
+    const { A4, A4_TOLERANCE_MM } = PosterDesignImageRules;
     return (
-      Math.abs(size.width - A4.width) <= A4_TOLERANCE &&
-      Math.abs(size.height - A4.height) <= A4_TOLERANCE
+      mmApart(size.width, A4.width) <= A4_TOLERANCE_MM &&
+      mmApart(size.height, A4.height) <= A4_TOLERANCE_MM
     );
   }
 
