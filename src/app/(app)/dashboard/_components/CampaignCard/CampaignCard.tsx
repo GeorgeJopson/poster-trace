@@ -1,24 +1,40 @@
+"use client";
+
 import Link from "next/link";
 
 import type { CampaignDto } from "@application/dto/CampaignDto";
 import { routeNames } from "@/routeNames";
+import { useHover } from "@/utils/springs";
 
 import EditCampaignDialog from "../../campaign/[campaignId]/_components/EditCampaignDialog/EditCampaignDialog";
+import PosterFan from "../PosterFan";
 import styles from "./CampaignCard.module.css";
 
 interface CampaignCardProps {
   campaign: CampaignDto;
+  /** The scan URL the poster previews' QR codes encode. */
+  sampleScanUrl: string;
 }
 
-/** One campaign in the dashboard's list: its name, target and actions. */
-export default function CampaignCard({ campaign }: CampaignCardProps) {
+/**
+ * One campaign in the dashboard's list: its poster fan, name, target and
+ * actions. Hovering or focusing the card spreads the fan.
+ */
+export default function CampaignCard({
+  campaign,
+  sampleScanUrl,
+}: CampaignCardProps) {
+  const [active, hoverHandlers] = useHover();
   const hasDesigns = campaign.posterDesigns.length > 0;
   const campaignHref = routeNames.campaign(campaign.id);
 
   return (
-    <li className={styles.card}>
-      {/* Room for the poster fan, so every name starts at the same place. */}
-      <div className={styles.fan} />
+    <li className={styles.card} {...hoverHandlers}>
+      <PosterFan
+        campaign={campaign}
+        sampleScanUrl={sampleScanUrl}
+        spread={active}
+      />
 
       <div className={styles.body}>
         <div className={styles.nameRow}>
