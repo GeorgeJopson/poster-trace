@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
+import { RegistrationService } from "@application/services/RegistrationService";
 import { AlreadyRegisteredError } from "@domain/poster/AlreadyRegisteredError";
 import { PosterId } from "@domain/poster/PosterId";
 import { NotFoundError } from "@domain/shared/NotFoundError";
@@ -15,6 +16,10 @@ const location: RegistrationLocationInput = {
 };
 
 const fixture = setUpServices();
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 /** Generates one unregistered poster, returning its id. */
 async function addPoster() {
@@ -55,6 +60,19 @@ describe("register", () => {
       posterName: "Gentle Swamp",
       registeredAt: fixture.now,
       location,
+    });
+  });
+
+  it("times the registration by the system clock when given no clock", async () => {
+    const posterId = await addPoster();
+    const systemTime = new Date("2026-11-10T08:30:00.000Z");
+    vi.useFakeTimers({ now: systemTime, toFake: ["Date"] });
+    const service = new RegistrationService(fixture.posters);
+
+    await service.register(posterId, "Gentle Swamp", null);
+
+    expect(await storedRegistration(posterId)).toMatchObject({
+      registeredAt: systemTime,
     });
   });
 
