@@ -23,6 +23,15 @@ vi.mock("@netlify/blobs", () => ({
     async list() {
       return { blobs: fakeStore.listed.map((key) => ({ key })) };
     },
+    async getWithMetadata(key: string, { type }: { type: string }) {
+      if (type !== "stream") throw new Error("Only stream reads are faked");
+      const entry = fakeStore.entries.get(key);
+      if (!entry) return null;
+      return {
+        data: new Blob([entry.data]).stream(),
+        metadata: entry.metadata,
+      };
+    },
     async getMetadata(key: string) {
       const entry = fakeStore.entries.get(key);
       return entry ? { metadata: entry.metadata } : null;
@@ -103,6 +112,24 @@ describe("NetlifyBlobStore.set", () => {
       contentType: "application/pdf",
       uploadedAt: "2026-11-01T12:00:00.000Z",
     });
+  });
+});
+
+describe("NetlifyBlobStore.getStream", () => {
+  it("returns a stored blob's bytes and content type", async () => {
+    const store = new NetlifyBlobStore("test", true);
+    await store.set("key", new Blob(["bytes"]), "application/pdf");
+
+    const blob = await store.getStream("key");
+
+    expect(blob?.contentType).toBe("application/pdf");
+    expect(await new Response(blob?.data).text()).toBe("bytes");
+  });
+
+  it("returns null for a key with no blob", async () => {
+    const store = new NetlifyBlobStore("test", true);
+
+    expect(await store.getStream("missing")).toBeNull();
   });
 });
 
