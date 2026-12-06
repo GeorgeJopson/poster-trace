@@ -47,13 +47,12 @@ export class AnalyticsService {
     ).filter(({ designId }) => positionOf.has(designId));
     if (summaries.length === 0) return { kind: "noPosters" };
 
+    // Orders poster ids, which are lowercase-hex UUIDs, by character. The
+    // locale is pinned because some don't (Danish sorts "aa" after "z").
+    const byId = new Intl.Collator("en").compare;
     const topPosters = summaries
       .filter(({ scanCount }) => scanCount > 0)
-      .sort(
-        (a, b) =>
-          b.scanCount - a.scanCount ||
-          (a.posterId < b.posterId ? -1 : a.posterId > b.posterId ? 1 : 0),
-      )
+      .sort((a, b) => b.scanCount - a.scanCount || byId(a.posterId, b.posterId))
       .slice(0, AnalyticsService.TOP_POSTER_COUNT)
       .map(({ posterId, posterName, scanCount }) => ({
         posterId,
