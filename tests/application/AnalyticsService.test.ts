@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
 import { NotAuthenticatedError } from "@application/errors/NotAuthenticatedError";
@@ -25,6 +25,10 @@ let campaignOfDesign: Map<PosterDesignId, CampaignId>;
 beforeEach(() => {
   fixture.now = new Date("2026-11-05T15:00:00.000Z");
   campaignOfDesign = new Map();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 /** Adds a design to the campaign, returning its id. */
@@ -116,6 +120,24 @@ describe("getCampaignAnalytics", () => {
           [0, 0, 0, 1],
         ],
       },
+    });
+  });
+
+  it("ends on today by the system clock when given no clock", async () => {
+    const { campaignId, designIds } = await addCampaign(1);
+    await addPoster(designIds[0], 1);
+    vi.useFakeTimers({
+      now: new Date("2026-11-04T08:00:00.000Z"),
+      toFake: ["Date"],
+    });
+    const service = new AnalyticsService(
+      fixture.sessions,
+      fixture.campaigns,
+      new DrizzlePosterAnalyticsLookup(fixture.db),
+    );
+
+    expect(await service.getCampaignAnalytics(campaignId)).toMatchObject({
+      scansOverTime: { days: ["2026-11-02", "2026-11-03", "2026-11-04"] },
     });
   });
 
