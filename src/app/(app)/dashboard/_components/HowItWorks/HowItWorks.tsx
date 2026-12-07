@@ -1,8 +1,14 @@
+import NumberBadge from "@/components/NumberBadge";
 import Sticker from "@/components/Sticker";
 
 import styles from "./HowItWorks.module.css";
 
-const STEPS = [
+interface StepDetails {
+  title: string;
+  text: string;
+}
+
+const STEPS: StepDetails[] = [
   {
     title: "Create a campaign",
     text: "Choose the web page your posters' QR codes lead to.",
@@ -21,6 +27,20 @@ const STEPS = [
   },
 ];
 
+/** One step, numbered. The badge is hidden from screen readers, which
+ *  announce the list's own numbering instead. */
+function Step({ number, step }: { number: number; step: StepDetails }) {
+  return (
+    <li className={styles.step}>
+      <NumberBadge aria-hidden>{number}</NumberBadge>
+      <div>
+        <p className={styles.stepTitle}>{step.title}</p>
+        <p className={styles.stepText}>{step.text}</p>
+      </div>
+    </li>
+  );
+}
+
 /** The steps of running a campaign, in order, under a sticker heading. */
 export default function HowItWorks() {
   return (
@@ -30,15 +50,7 @@ export default function HowItWorks() {
       </Sticker>
       <ol className={styles.steps}>
         {STEPS.map((step, i) => (
-          <li key={step.title} className={styles.step}>
-            <span className={styles.badge} aria-hidden>
-              {i + 1}
-            </span>
-            <div>
-              <p className={styles.stepTitle}>{step.title}</p>
-              <p className={styles.stepText}>{step.text}</p>
-            </div>
-          </li>
+          <Step key={step.title} number={i + 1} step={step} />
         ))}
       </ol>
     </section>

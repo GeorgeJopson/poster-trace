@@ -17,20 +17,6 @@
   align-items: start;
 }
 
-.badge {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--color-green-700);
-  color: var(--color-white);
-  font-family: var(--font-bungee), sans-serif;
-  font-size: 1rem;
-  line-height: 1;
-}
-
 .stepTitle {
   font-weight: 800;
   color: var(--color-green-950);
