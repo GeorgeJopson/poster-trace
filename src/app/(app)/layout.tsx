@@ -1,7 +1,7 @@
 import React from "react";
 import { getAccountService } from "@di/container";
-import AppDesktopNav from "@/components/AppNavigation/AppDesktopNav";
-import AppMobileNav from "@/components/AppNavigation/AppMobileNav";
+import AppDesktopNav from "@/components/AppDesktopNav";
+import AppMobileNav from "@/components/AppMobileNav";
 import Footer from "@/components/Footer";
 import { withSignInRedirect } from "@/utils/withSignInRedirect";
 

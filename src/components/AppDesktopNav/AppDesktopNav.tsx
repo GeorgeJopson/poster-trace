@@ -1,6 +1,7 @@
 import React from "react";
 
-import NavPane from "../_components/NavPane";
+import NavPane from "@/components/NavPane";
+
 import styles from "./AppDesktopNav.module.css";
 
 type AppDesktopNavProps = {

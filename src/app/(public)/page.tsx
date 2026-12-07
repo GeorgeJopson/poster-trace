@@ -1,9 +1,9 @@
 import React from "react";
-import SolutionSection from "@/app/(public)/_components/SolutionSection";
-import AnalyticsSection from "@/app/(public)/_components/AnalyticsSection";
-import CallToAction from "@/app/(public)/_components/CallToAction";
-import ProblemSection from "@/app/(public)/_components/ProblemSection";
-import Hero from "@/app/(public)/_components/Hero";
+import SolutionSection from "./_components/SolutionSection";
+import AnalyticsSection from "./_components/AnalyticsSection";
+import CallToAction from "./_components/CallToAction";
+import ProblemSection from "./_components/ProblemSection";
+import Hero from "./_components/Hero";
 
 export default function Home() {
   return (

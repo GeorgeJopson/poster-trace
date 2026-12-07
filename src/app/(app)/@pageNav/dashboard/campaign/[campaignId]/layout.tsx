@@ -1,6 +1,6 @@
 import React from "react";
 
-import NavSubSection from "@/components/AppNavigation/NavSubSection";
+import NavSubSection from "@/components/NavSubSection";
 import { routeNames } from "@/routeNames";
 
 import { getCampaign } from "@/app/(app)/dashboard/campaign/[campaignId]/getCampaign";

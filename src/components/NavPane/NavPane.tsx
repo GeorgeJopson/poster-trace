@@ -1,10 +1,10 @@
 import React from "react";
 
 import Logo from "@/components/Logo";
+import NavSubSection from "@/components/NavSubSection";
 import { routeNames } from "@/routeNames";
 
-import NavSubSection from "../../NavSubSection";
-import SignOutButton from "../SignOutButton";
+import SignOutButton from "./_components/SignOutButton";
 import styles from "./NavPane.module.css";
 
 type NavPaneProps = {
