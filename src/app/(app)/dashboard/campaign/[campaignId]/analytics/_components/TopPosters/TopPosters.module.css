@@ -6,7 +6,7 @@
 
 .heading {
   font-size: var(--font-size-important-body);
-  font-weight: normal;
+  font-weight: 400;
 }
 
 .list {
@@ -44,6 +44,6 @@
 }
 
 .scanCount {
-  font-weight: bold;
+  font-weight: 700;
   white-space: nowrap;
 }
