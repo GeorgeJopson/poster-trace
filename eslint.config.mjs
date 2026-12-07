@@ -211,6 +211,8 @@ const eslintConfig = defineConfig([
     // Coverage and Stryker reports.
     "coverage/**",
     "reports/**",
+    // Netlify's local bundles of the functions.
+    ".netlify/**",
   ]),
 ]);
 

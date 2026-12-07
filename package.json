@@ -20,6 +20,7 @@
     "test:db": "bash scripts/test-db.sh",
     "test:coverage": "bash scripts/test-db.sh --project unit --coverage.enabled",
     "test:all": "npm test && npm run test:db && npm run test:e2e",
+    "check": "npm run lint && npm run lint:css && npm run typecheck && npm run test:all",
     "test:mutation": "stryker run",
     "test:mutation:full": "stryker run --force",
     "prepare": "husky"
