@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 
@@ -9,18 +10,28 @@ import RegisterButton from "../RegisterButton";
 import ShareButton from "../ShareButton";
 import styles from "./RegisterPanel.module.css";
 
+/** The QR code image's width and height, in pixels. The CSS shows it at
+ *  half this, so it stays sharp on high-DPI screens. */
+const QR_SIZE = 320;
+
 /** The register page's QR code, drawn in the browser, with a placeholder
  *  filling its space until it's ready. */
 function RegisterQr() {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
-    QRCode.toDataURL(registerUrl(), { margin: 1, width: 320 }).then(setSrc);
+    QRCode.toDataURL(registerUrl(), { margin: 1, width: QR_SIZE }).then(setSrc);
   }, []);
   return (
     <div className={styles.qr}>
       {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="QR code for the register page" />
+        // A data URL, so there's nothing for the image optimizer to fetch.
+        <Image
+          src={src}
+          alt="QR code for the register page"
+          width={QR_SIZE}
+          height={QR_SIZE}
+          unoptimized
+        />
       ) : (
         <div className={styles.qrPlaceholder} />
       )}

@@ -1,3 +1,4 @@
+import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypeScript from "eslint-config-next/typescript";
@@ -121,6 +122,19 @@ function layerRule(patterns) {
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTypeScript,
+  {
+    // No rule is silenced in place. A rule that doesn't fit a folder is
+    // turned off for it below, with the reason.
+    plugins: { "@eslint-community/eslint-comments": eslintComments },
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    rules: {
+      "@eslint-community/eslint-comments/no-use": "error",
+      "@typescript-eslint/ban-ts-comment": [
+        "error",
+        { "ts-ignore": true, "ts-nocheck": true, "ts-expect-error": true },
+      ],
+    },
+  },
   {
     files: ["domain/**"],
     rules: layerRule([
