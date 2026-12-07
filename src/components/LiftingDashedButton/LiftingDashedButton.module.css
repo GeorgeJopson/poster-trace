@@ -1,0 +1,10 @@
+/* Still, so the lift can't slide the button out from under the pointer. */
+.hoverArea {
+  display: flex;
+  flex-direction: column;
+}
+
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+}

@@ -82,6 +82,27 @@ test("offers registering posters, with a QR code for helpers", async ({
   await expect(page).toHaveURL("/register");
 });
 
+test("lifts the dashed buttons while hovered", async ({ page }) => {
+  await page.goto("/dashboard");
+  const panel = page.getByRole("region", { name: "I'm putting posters up" });
+  const buttons = [
+    panel.getByRole("link", { name: "Register a poster" }),
+    panel.getByRole("button", { name: "Share with helpers" }),
+    page
+      .getByRole("region", { name: "Your campaigns" })
+      .getByRole("button", { name: "New poster campaign" }),
+  ];
+  const rise = (button: Locator) =>
+    button.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f);
+
+  for (const button of buttons) {
+    await button.hover();
+    await expect.poll(() => rise(button)).toBeLessThan(0);
+    await page.mouse.move(0, 0);
+    await expect.poll(() => rise(button)).toBe(0);
+  }
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
