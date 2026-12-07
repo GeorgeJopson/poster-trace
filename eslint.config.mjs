@@ -92,6 +92,31 @@ function presentationPatterns(
 // The infrastructure that's safe to bundle for the browser.
 const CLIENT_INFRASTRUCTURE = ["auth/authClient", "auth/passwordRules"];
 
+// Colours are defined only in src/app/global.css (see stylelint.config.mjs),
+// and scripts use them through `var(--color-…)` too. These selectors catch a
+// colour written in a string instead: a hex or colour function anywhere, and
+// any other value given to a colour property, such as `color: "white"` or
+// `fill="red"`. A colour that can't be a custom property is an exception below.
+const COLOUR_LITERAL =
+  "/(^|[^\\w&])#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\\w-])|\\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\(/i";
+const COLOUR_PROPERTY = "/(colou?r|^fill|^stroke|^background)$/i";
+const NOT_A_COLOUR =
+  "/^(var\\(|currentcolor$|transparent$|inherit$|initial$|unset$|none$)/i";
+const COLOUR_MESSAGE =
+  "Define colours in src/app/global.css and use them through var(--color-…).";
+const noColourLiterals = {
+  "no-restricted-syntax": [
+    "error",
+    ...[
+      `Literal[value=${COLOUR_LITERAL}]`,
+      `TemplateElement[value.raw=${COLOUR_LITERAL}]`,
+      `Property[key.name=${COLOUR_PROPERTY}] > Literal.value:not([value=${NOT_A_COLOUR}], [value=${COLOUR_LITERAL}])`,
+      `Property[key.value=${COLOUR_PROPERTY}] > Literal.value:not([value=${NOT_A_COLOUR}], [value=${COLOUR_LITERAL}])`,
+      `JSXAttribute[name.name=${COLOUR_PROPERTY}] > Literal.value:not([value=${NOT_A_COLOUR}], [value=${COLOUR_LITERAL}])`,
+    ].map((selector) => ({ selector, message: COLOUR_MESSAGE })),
+  ],
+};
+
 function layerRule(patterns) {
   return {
     "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
@@ -159,6 +184,20 @@ const eslintConfig = defineConfig([
     // docs/adr/0003-better-auth-owns-authentication.md).
     files: ["src/app/api/auth/**"],
     rules: layerRule(presentationPatterns(["auth/betterAuth"], ["next-js"])),
+  },
+  {
+    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
+    ignores: ["tests/**"],
+    rules: noColourLiterals,
+  },
+  {
+    files: [
+      // MapLibre paints on a canvas from colour strings it parses itself.
+      "src/components/MapLibreMap/mapColours.ts",
+      // Email clients don't load the app's stylesheets.
+      "infrastructure/email/templates/**",
+    ],
+    rules: { "no-restricted-syntax": "off" },
   },
   {
     // Playwright fixtures call `use(...)`, which the hooks rule mistakes for

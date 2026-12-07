@@ -14,18 +14,18 @@ import {
 import styles from "./StackedAreaChart.module.css";
 
 /**
- * Series colours, assigned in this order and never reused, so each series
- * keeps its colour. A validated colour-blind-safe categorical palette.
+ * Series colours, from global.css's chart palette, assigned in this order and
+ * never reused, so each series keeps its colour.
  */
 const SERIES_COLORS = [
-  "#2a78d6",
-  "#eb6834",
-  "#1baf7a",
-  "#eda100",
-  "#e87ba4",
-  "#008300",
-  "#6250d6",
-  "#e34948",
+  "var(--color-chart-series-1)",
+  "var(--color-chart-series-2)",
+  "var(--color-chart-series-3)",
+  "var(--color-chart-series-4)",
+  "var(--color-chart-series-5)",
+  "var(--color-chart-series-6)",
+  "var(--color-chart-series-7)",
+  "var(--color-chart-series-8)",
 ];
 
 /** The most series the chart can tell apart by colour. */

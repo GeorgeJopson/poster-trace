@@ -121,6 +121,16 @@ body {
   /* The analytics charts' gridlines, and their axes and legend labels. */
   --color-chart-grid: oklch(0% 0 0 / 0.1);
   --color-chart-axis: oklch(40% 0 0);
+  /* The stacked area chart's series, in the order it assigns them. A
+     validated colour-blind-safe categorical palette. */
+  --color-chart-series-1: #2a78d6;
+  --color-chart-series-2: #eb6834;
+  --color-chart-series-3: #1baf7a;
+  --color-chart-series-4: #eda100;
+  --color-chart-series-5: #e87ba4;
+  --color-chart-series-6: #008300;
+  --color-chart-series-7: #6250d6;
+  --color-chart-series-8: #e34948;
 
   /* Google's sign-in button, from its branding guidelines
      (https://developers.google.com/identity/branding-guidelines). */
