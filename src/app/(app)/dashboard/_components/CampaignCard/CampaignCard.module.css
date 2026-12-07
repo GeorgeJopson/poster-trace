@@ -44,6 +44,7 @@
   font-size: 1.25rem;
   color: var(--color-green-950);
   text-decoration: none;
+
   /* A long unbroken name breaks rather than pushing into the gear. */
   overflow-wrap: anywhere;
 }
@@ -62,8 +63,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 16px;
-  row-gap: 4px;
+  gap: 4px 16px;
   margin-top: 8px;
 }
 

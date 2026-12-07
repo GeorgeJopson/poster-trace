@@ -6,6 +6,7 @@
   border-radius: 16px;
   background: var(--color-yellow-100);
   box-shadow: var(--shadow-elevation-low);
+
   /* Fills the column's height; content stays at the top. */
   align-self: stretch;
 }

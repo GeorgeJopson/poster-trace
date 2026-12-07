@@ -22,14 +22,12 @@
   border-color: var(--color-green-900);
   color: var(--color-white);
   font-family: var(--font-bungee), sans-serif;
-
   outline: var(--color-green-900) 4px solid;
   outline-offset: 8px;
-
   transition: outline-offset 0.1s ease-in-out;
-
   margin: 0 12px;
 }
+
 .filledWithOutline:hover {
   outline-offset: 4px;
 }
@@ -40,6 +38,7 @@
   border: solid 2px var(--color-danger);
   cursor: pointer;
 }
+
 .danger:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--color-danger);
   color: var(--color-white);

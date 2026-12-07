@@ -20,6 +20,7 @@
   display: block;
   width: min(var(--preview-height, 0px) * var(--aspect-ratio), 95vw - 140px);
   aspect-ratio: var(--aspect-ratio);
+
   /* The QR code is dragged on it, so touches mustn't scroll the page. */
   touch-action: none;
 }

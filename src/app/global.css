@@ -20,8 +20,10 @@
 body {
   /* 4. Increase line-height */
   line-height: 1.5;
+
   /* 5. Improve text rendering */
   -webkit-font-smoothing: antialiased;
+
   /* 6. Default body font (next/font sets --font-nunito on <html>) */
   font-family: var(--font-nunito), sans-serif;
 }
@@ -58,6 +60,7 @@ h6 {
 p {
   text-wrap: pretty;
 }
+
 h1,
 h2,
 h3,
@@ -78,46 +81,44 @@ html {
   --font-nunito: sans-serif;
 }
 
-/* Make HTML and Body take up 100% height*/
+/* Make HTML and Body take up 100% height */
 html,
 body {
   height: 100%;
 }
 
 :root {
-  --color-green-50: oklch(98.2% 0.018 155.826);
-  --color-green-100: oklch(96.2% 0.044 156.743);
-  --color-green-200: oklch(92.5% 0.084 155.995);
-  --color-green-300: oklch(87.1% 0.15 154.449);
-  --color-green-400: oklch(79.2% 0.209 151.711);
-  --color-green-500: oklch(72.3% 0.219 149.579);
-  --color-green-600: oklch(62.7% 0.194 149.214);
-  --color-green-700: oklch(52.7% 0.154 150.069);
-  --color-green-800: oklch(44.8% 0.119 151.328);
-  --color-green-900: oklch(39.3% 0.095 152.535);
-  --color-green-950: oklch(26.6% 0.065 152.934);
-
-  --color-yellow-50: oklch(98.7% 0.026 102.212);
-  --color-yellow-100: oklch(97.3% 0.071 103.193);
-  --color-yellow-200: oklch(94.5% 0.129 101.54);
-  --color-yellow-300: oklch(90.5% 0.182 98.111);
-  --color-yellow-400: oklch(85.2% 0.199 91.936);
-  --color-yellow-500: oklch(79.5% 0.184 86.047);
-  --color-yellow-600: oklch(68.1% 0.162 75.834);
-  --color-yellow-700: oklch(55.4% 0.135 66.442);
-  --color-yellow-800: oklch(47.6% 0.114 61.907);
-  --color-yellow-900: oklch(42.1% 0.095 57.708);
-  --color-yellow-950: oklch(28.6% 0.066 53.813);
-
+  --color-green-50: oklch(98.2% 0.018 155.826deg);
+  --color-green-100: oklch(96.2% 0.044 156.743deg);
+  --color-green-200: oklch(92.5% 0.084 155.995deg);
+  --color-green-300: oklch(87.1% 0.15 154.449deg);
+  --color-green-400: oklch(79.2% 0.209 151.711deg);
+  --color-green-500: oklch(72.3% 0.219 149.579deg);
+  --color-green-600: oklch(62.7% 0.194 149.214deg);
+  --color-green-700: oklch(52.7% 0.154 150.069deg);
+  --color-green-800: oklch(44.8% 0.119 151.328deg);
+  --color-green-900: oklch(39.3% 0.095 152.535deg);
+  --color-green-950: oklch(26.6% 0.065 152.934deg);
+  --color-yellow-50: oklch(98.7% 0.026 102.212deg);
+  --color-yellow-100: oklch(97.3% 0.071 103.193deg);
+  --color-yellow-200: oklch(94.5% 0.129 101.54deg);
+  --color-yellow-300: oklch(90.5% 0.182 98.111deg);
+  --color-yellow-400: oklch(85.2% 0.199 91.936deg);
+  --color-yellow-500: oklch(79.5% 0.184 86.047deg);
+  --color-yellow-600: oklch(68.1% 0.162 75.834deg);
+  --color-yellow-700: oklch(55.4% 0.135 66.442deg);
+  --color-yellow-800: oklch(47.6% 0.114 61.907deg);
+  --color-yellow-900: oklch(42.1% 0.095 57.708deg);
+  --color-yellow-950: oklch(28.6% 0.066 53.813deg);
   --color-white: white;
   --color-black: black;
   --color-grey: rgb(128 128 128);
-
-  --color-error: oklch(50.5% 0.213 27.518);
+  --color-error: oklch(50.5% 0.213 27.518deg);
   --color-danger: #b91c1c;
   --color-shimmer: hsl(142deg 100% 90%);
-  --color-chart-grid: oklch(0% 0 0 / 0.1);
-  --color-chart-axis: oklch(40% 0 0);
+  --color-chart-grid: oklch(0% 0 0deg / 10%);
+  --color-chart-axis: oklch(40% 0 0deg);
+
   /* A validated colour-blind-safe categorical palette: change it as a set. */
   --color-chart-series-1: #2a78d6;
   --color-chart-series-2: #eb6834;
@@ -135,37 +136,38 @@ body {
   --color-google-disabled-background: #ffffff61;
   --color-google-disabled-border: #1f1f1f1f;
   --color-google-state: #303030;
-  --color-google-shadow-key: rgba(60, 64, 67, 0.3);
-  --color-google-shadow-ambient: rgba(60, 64, 67, 0.15);
+  --color-google-shadow-key: rgb(60 64 67 / 30%);
+  --color-google-shadow-ambient: rgb(60 64 67 / 15%);
+
   /* Secondary text, such as ids and placeholders. */
-  --color-text-muted: oklch(45% 0 0);
+  --color-text-muted: oklch(45% 0 0deg);
+
   /* Hairline dividers, such as under the registration wizard's tabs. */
-  --color-border: oklch(85% 0 0);
+  --color-border: oklch(85% 0 0deg);
 
   /* One shadow ramp for every background; only the shadow's colour changes.
      Override --shadow-color on an element (or :root) to re-tint it. */
   --shadow-color: 0deg 0% 63%;
   --shadow-color-yellow: 52deg 90% 33%;
-
   --shadow-elevation-low:
-    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.4),
-    0.5px 1px 1.3px -1.2px hsl(var(--shadow-color) / 0.4),
-    1.3px 2.5px 3.2px -2.5px hsl(var(--shadow-color) / 0.4);
+    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 40%),
+    0.5px 1px 1.3px -1.2px hsl(var(--shadow-color) / 40%),
+    1.3px 2.5px 3.2px -2.5px hsl(var(--shadow-color) / 40%);
   --shadow-elevation-medium:
-    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.36),
-    0.8px 1.6px 2px -0.8px hsl(var(--shadow-color) / 0.36),
-    2.1px 4.1px 5.2px -1.7px hsl(var(--shadow-color) / 0.36),
-    5px 10px 12.6px -2.5px hsl(var(--shadow-color) / 0.36);
+    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 36%),
+    0.8px 1.6px 2px -0.8px hsl(var(--shadow-color) / 36%),
+    2.1px 4.1px 5.2px -1.7px hsl(var(--shadow-color) / 36%),
+    5px 10px 12.6px -2.5px hsl(var(--shadow-color) / 36%);
   --shadow-elevation-high:
-    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 0.34),
-    1.5px 2.9px 3.7px -0.4px hsl(var(--shadow-color) / 0.34),
-    2.7px 5.4px 6.8px -0.7px hsl(var(--shadow-color) / 0.34),
-    4.5px 8.9px 11.2px -1.1px hsl(var(--shadow-color) / 0.34),
-    7.1px 14.3px 18px -1.4px hsl(var(--shadow-color) / 0.34),
-    11.2px 22.3px 28.1px -1.8px hsl(var(--shadow-color) / 0.34),
-    17px 33.9px 42.7px -2.1px hsl(var(--shadow-color) / 0.34),
-    25px 50px 62.9px -2.5px hsl(var(--shadow-color) / 0.34);
-  --inset-shadow: 0 0 5px hsl(var(--shadow-color) / 0.36) inset;
+    0.3px 0.5px 0.7px hsl(var(--shadow-color) / 34%),
+    1.5px 2.9px 3.7px -0.4px hsl(var(--shadow-color) / 34%),
+    2.7px 5.4px 6.8px -0.7px hsl(var(--shadow-color) / 34%),
+    4.5px 8.9px 11.2px -1.1px hsl(var(--shadow-color) / 34%),
+    7.1px 14.3px 18px -1.4px hsl(var(--shadow-color) / 34%),
+    11.2px 22.3px 28.1px -1.8px hsl(var(--shadow-color) / 34%),
+    17px 33.9px 42.7px -2.1px hsl(var(--shadow-color) / 34%),
+    25px 50px 62.9px -2.5px hsl(var(--shadow-color) / 34%);
+  --inset-shadow: 0 0 5px hsl(var(--shadow-color) / 36%) inset;
   --font-size-title: 4.5rem;
   --font-size-header: 4rem;
   --font-size-important-body: 1.5rem;
@@ -178,18 +180,21 @@ body {
     --font-size-header: 3rem;
   }
 }
+
 @media (--tablet-and-down) {
   :root {
     --font-size-title: 3rem;
     --font-size-header: 2rem;
   }
 }
+
 @media (--phone-and-down) {
   :root {
     --font-size-title: 2.5rem;
     --font-size-important-body: 1rem;
   }
 }
+
 @media (--small-phone-and-down) {
   :root {
     --font-size-title: 2rem;

@@ -2,6 +2,7 @@
   from {
     transform: translateX(-100%);
   }
+
   to {
     transform: translateX(100%);
   }
@@ -19,7 +20,6 @@
     transparent
   );
   opacity: 0.5;
-
   animation: shimmer forwards 1000ms;
 }
 

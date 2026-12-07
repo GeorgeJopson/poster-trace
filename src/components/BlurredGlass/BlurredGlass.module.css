@@ -1,8 +1,10 @@
 .wrapper {
   position: relative;
   overflow: clip;
+
   /* Keeps the glass's negative z-index inside this element */
   isolation: isolate;
+
   --glass-opacity: 0.7;
 }
 

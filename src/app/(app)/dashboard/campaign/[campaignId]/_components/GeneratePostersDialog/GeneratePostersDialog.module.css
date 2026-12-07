@@ -1,4 +1,5 @@
 /* The whole card, preview and label, is the button. */
+
 /* Its preview and label take the poster designs grid's two rows. */
 .card {
   display: grid;

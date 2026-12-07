@@ -16,6 +16,7 @@
   color: var(--color-text-muted);
   background: none;
   border: none;
+
   /* Overlaps the list's border, so the active tab's line replaces it. */
   border-bottom: 3px solid transparent;
   margin-bottom: -1px;
