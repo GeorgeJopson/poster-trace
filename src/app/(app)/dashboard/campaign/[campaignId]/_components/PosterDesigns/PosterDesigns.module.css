@@ -7,7 +7,7 @@
 
 .heading {
   font-size: var(--font-size-important-body);
-  font-weight: normal;
+  font-weight: 400;
 }
 
 /* Each card takes two rows, its preview's and its label's, so cards side by

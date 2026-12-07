@@ -13,6 +13,7 @@
   font-size: 1rem;
   line-height: 1.4;
   color: var(--color-green-900);
+
   /* Wrap long campaign names rather than overflowing the pane. */
   overflow-wrap: anywhere;
   hyphens: auto;
@@ -29,7 +30,6 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-
   padding: 0;
   margin: 0;
   list-style: none;

@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npx prettier --check .
       - run: npm run lint
+      - run: npm run lint:css
       - run: npm run typecheck
       # Runs the unit and repository tests (against a throwaway Postgres in
       # Docker) together, failing if coverage drops below its thresholds.

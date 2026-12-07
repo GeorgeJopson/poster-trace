@@ -1,14 +1,10 @@
 .btn {
   font-family: var(--font-nunito), sans-serif;
   border-radius: 8px;
-
   padding: 0 8px;
   transition: transform 0.1s ease-in-out;
-
   text-decoration: none;
-
-  border: solid 2px white;
-
+  border: solid 2px var(--color-white);
   display: flex;
   align-items: center;
   justify-content: center;

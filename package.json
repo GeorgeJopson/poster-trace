@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "lint:css": "stylelint \"**/*.css\"",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "netlify database migrations apply",
@@ -19,6 +20,7 @@
     "test:db": "bash scripts/test-db.sh",
     "test:coverage": "bash scripts/test-db.sh --project unit --coverage.enabled",
     "test:all": "npm test && npm run test:db && npm run test:e2e",
+    "check": "npm run lint && npm run lint:css && npm run typecheck && npm run test:all",
     "test:mutation": "stryker run",
     "test:mutation:full": "stryker run --force",
     "prepare": "husky"
@@ -72,6 +74,9 @@
     "new-component": "^6.0.0",
     "postcss-custom-media": "^12.0.1",
     "prettier": "^3.9.6",
+    "stylelint": "^18.2.0",
+    "stylelint-config-css-modules": "^4.7.0",
+    "stylelint-config-standard": "^41.1.0",
     "tsx": "^4.23.13",
     "typescript": "^6.0.3",
     "vitest": "^5.0.5"

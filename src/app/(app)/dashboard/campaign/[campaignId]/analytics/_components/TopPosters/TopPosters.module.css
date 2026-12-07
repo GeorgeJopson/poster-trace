@@ -6,7 +6,7 @@
 
 .heading {
   font-size: var(--font-size-important-body);
-  font-weight: normal;
+  font-weight: 400;
 }
 
 .list {
@@ -22,7 +22,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 12px 16px;
-  background-color: white;
+  background-color: var(--color-white);
   border-radius: 8px;
   box-shadow: var(--shadow-elevation-low);
 }
@@ -44,6 +44,6 @@
 }
 
 .scanCount {
-  font-weight: bold;
+  font-weight: 700;
   white-space: nowrap;
 }

@@ -10,9 +10,11 @@
     "vertical preview    ."
     ".        reset      .";
   gap: 4px;
+
   /* Takes the height the dialog has left, which the preview fills. */
   flex: 1 1 0;
   min-height: 0;
+
   /* Centred, for when the preview is held back by the width instead. */
   align-content: center;
 }

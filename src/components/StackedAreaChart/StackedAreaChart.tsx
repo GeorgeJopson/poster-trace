@@ -13,19 +13,15 @@ import {
 
 import styles from "./StackedAreaChart.module.css";
 
-/**
- * Series colours, assigned in this order and never reused, so each series
- * keeps its colour. A validated colour-blind-safe categorical palette.
- */
 const SERIES_COLORS = [
-  "#2a78d6",
-  "#eb6834",
-  "#1baf7a",
-  "#eda100",
-  "#e87ba4",
-  "#008300",
-  "#6250d6",
-  "#e34948",
+  "var(--color-chart-series-1)",
+  "var(--color-chart-series-2)",
+  "var(--color-chart-series-3)",
+  "var(--color-chart-series-4)",
+  "var(--color-chart-series-5)",
+  "var(--color-chart-series-6)",
+  "var(--color-chart-series-7)",
+  "var(--color-chart-series-8)",
 ];
 
 /** The most series the chart can tell apart by colour. */
@@ -94,11 +90,11 @@ export default function StackedAreaChart({
           accessibilityLayer
           margin={{ top: 8, right: 8, bottom: 24, left: 8 }}
         >
-          <CartesianGrid vertical={false} stroke="var(--grid-color)" />
+          <CartesianGrid vertical={false} stroke="var(--color-chart-grid)" />
           <XAxis
             dataKey={X_KEY}
             tickLine={false}
-            stroke="var(--axis-color)"
+            stroke="var(--color-chart-axis)"
             tickFormatter={formatTick}
             minTickGap={16}
             label={{ value: xLabel, position: "bottom", offset: 4 }}
@@ -107,11 +103,11 @@ export default function StackedAreaChart({
             allowDecimals={false}
             tickLine={false}
             axisLine={false}
-            stroke="var(--axis-color)"
+            stroke="var(--color-chart-axis)"
             label={{ value: yLabel, angle: -90, position: "insideLeft" }}
           />
           <Tooltip
-            cursor={{ stroke: "var(--axis-color)" }}
+            cursor={{ stroke: "var(--color-chart-axis)" }}
             labelFormatter={(x) => formatTooltipLabel(String(x))}
           />
           <Legend

@@ -1,7 +1,7 @@
 .filled {
   background-color: var(--color-green-900);
   border-color: var(--color-green-900);
-  color: white;
+  color: var(--color-white);
   font-family: var(--font-bungee), sans-serif;
 }
 
@@ -20,27 +20,26 @@
 .filledWithOutline {
   background-color: var(--color-green-900);
   border-color: var(--color-green-900);
-  color: white;
+  color: var(--color-white);
   font-family: var(--font-bungee), sans-serif;
-
   outline: var(--color-green-900) 4px solid;
   outline-offset: 8px;
-
   transition: outline-offset 0.1s ease-in-out;
-
   margin: 0 12px;
 }
+
 .filledWithOutline:hover {
   outline-offset: 4px;
 }
 
 .danger {
   background-color: transparent;
-  color: #b91c1c;
-  border: solid 2px #b91c1c;
+  color: var(--color-danger);
+  border: solid 2px var(--color-danger);
   cursor: pointer;
 }
+
 .danger:hover:not(:disabled, [aria-disabled="true"]) {
-  background-color: #b91c1c;
-  color: white;
+  background-color: var(--color-danger);
+  color: var(--color-white);
 }

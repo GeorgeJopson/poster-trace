@@ -1,6 +1,7 @@
 .wrapper {
   min-height: 100%;
   display: grid;
+
   /* The fixed nav bar takes no grid row */
   grid-template-rows: 1fr auto;
 }

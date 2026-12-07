@@ -5,11 +5,9 @@
 .problemCardGroup {
   list-style: none;
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   justify-content: space-between;
   gap: 16px;
-  row-gap: 16px;
   align-items: stretch;
   padding: 16px 0 0;
 }

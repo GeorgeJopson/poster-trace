@@ -9,7 +9,7 @@
 .divider::after {
   content: "";
   flex: 1;
-  border-top: 1px solid currentColor;
+  border-top: 1px solid currentcolor;
   opacity: 0.3;
 }
 

@@ -5,8 +5,7 @@
 .fields {
   display: grid;
   grid-template-columns: auto 1fr;
-  column-gap: 8px;
-  row-gap: 4px;
+  gap: 4px 8px;
   align-items: center;
 }
 
@@ -32,7 +31,7 @@
 }
 
 .error {
-  color: oklch(50.5% 0.213 27.518);
+  color: var(--color-error);
 }
 
 @media (--small-phone-and-down) {

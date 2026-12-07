@@ -8,4 +8,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-Run tests with the command: `npm run test:all`
+Before finishing a change, run `npm run check`: ESLint, Stylelint, the typecheck and every test suite.

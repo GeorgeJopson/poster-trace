@@ -7,8 +7,7 @@
 
 .linkRow {
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   justify-content: flex-start;
   gap: 20px;
   row-gap: 4px;
