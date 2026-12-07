@@ -92,11 +92,6 @@ function presentationPatterns(
 // The infrastructure that's safe to bundle for the browser.
 const CLIENT_INFRASTRUCTURE = ["auth/authClient", "auth/passwordRules"];
 
-// Colours are defined only in src/app/global.css (see stylelint.config.mjs),
-// and scripts use them through `var(--color-…)` too. These selectors catch a
-// colour written in a string instead: a hex or colour function anywhere, and
-// any other value given to a colour property, such as `color: "white"` or
-// `fill="red"`. A colour that can't be a custom property is an exception below.
 const COLOUR_LITERAL =
   "/(^|[^\\w&])#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?![\\w-])|\\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\(/i";
 const COLOUR_PROPERTY = "/(colou?r|^fill|^stroke|^background)$/i";
@@ -192,9 +187,7 @@ const eslintConfig = defineConfig([
   },
   {
     files: [
-      // MapLibre paints on a canvas from colour strings it parses itself.
       "src/components/MapLibreMap/mapColours.ts",
-      // Email clients don't load the app's stylesheets.
       "infrastructure/email/templates/**",
     ],
     rules: { "no-restricted-syntax": "off" },

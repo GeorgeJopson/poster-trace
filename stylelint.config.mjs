@@ -1,12 +1,5 @@
-/**
- * Colours are defined only in src/app/global.css, as custom properties. Every
- * other stylesheet uses them through `var(--color-…)`, so a colour literal
- * anywhere else is an error.
- *
- * @type {import("stylelint").Config}
- */
+/** @type {import("stylelint").Config} */
 const config = {
-  // Generated output, which isn't ours to style.
   ignoreFiles: [
     ".next/**",
     "out/**",
@@ -16,7 +9,6 @@ const config = {
     "test-results/**",
     "playwright-report/**",
     ".stryker-tmp/**",
-    // Claude Code's worktrees, each a copy of the repo.
     ".claude/**",
   ],
   rules: {

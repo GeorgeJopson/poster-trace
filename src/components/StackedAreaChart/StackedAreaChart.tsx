@@ -13,10 +13,6 @@ import {
 
 import styles from "./StackedAreaChart.module.css";
 
-/**
- * Series colours, from global.css's chart palette, assigned in this order and
- * never reused, so each series keeps its colour.
- */
 const SERIES_COLORS = [
   "var(--color-chart-series-1)",
   "var(--color-chart-series-2)",

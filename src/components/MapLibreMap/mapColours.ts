@@ -3,15 +3,11 @@
  * strings it parses itself, so it can't use global.css's custom properties.
  */
 export const MAP_COLOURS = {
-  /** A poster: the scan map's circles, the heat map's hottest spot and the location map's pin. */
   poster: "rgb(178, 24, 43)",
-  /** Outlines and halos that lift posters and labels off the basemap. */
   halo: "white",
-  /** Text on the map, such as a poster's scan count. */
   label: "rgb(40, 40, 40)",
 };
 
-/** The scan heat map's colour at each density from 0 to 1, coolest first. */
 export const HEAT_COLOUR_STOPS: [density: number, colour: string][] = [
   [0, "rgba(33, 102, 172, 0)"],
   [0.2, "rgb(103, 169, 207)"],
