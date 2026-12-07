@@ -47,6 +47,68 @@ function campaignActions(campaign: CampaignDto): CampaignAction[] {
   ];
 }
 
+function CampaignHeader({ campaign }: { campaign: CampaignDto }) {
+  return (
+    <>
+      <div className={styles.nameRow}>
+        <h3 className={styles.nameHeading}>
+          <Link
+            href={routeNames.campaign(campaign.id)}
+            className={styles.name}
+            title={campaign.name}
+          >
+            {campaign.name}
+          </Link>
+        </h3>
+        <div className={styles.settings}>
+          <EditCampaignDialog campaign={campaign} />
+        </div>
+      </div>
+      <p className={styles.target}>{campaign.target}</p>
+    </>
+  );
+}
+
+function ActionLink({
+  label,
+  href,
+  unavailableHint,
+}: {
+  label: string;
+  href: string;
+  /** Why the action isn't available yet; absent when it is. */
+  unavailableHint?: string;
+}) {
+  if (unavailableHint) {
+    return (
+      <span className={styles.actionDisabled} title={unavailableHint}>
+        {label}
+      </span>
+    );
+  }
+  return (
+    <Link href={href} className={styles.action}>
+      {label}
+    </Link>
+  );
+}
+
+function CampaignActions({ campaign }: { campaign: CampaignDto }) {
+  const hasDesigns = campaign.posterDesigns.length > 0;
+  return (
+    <nav className={styles.actions} aria-label={`${campaign.name} actions`}>
+      {campaignActions(campaign).map(({ label, href, disabledHint }) => (
+        <ActionLink
+          key={label}
+          label={label}
+          href={href}
+          unavailableHint={hasDesigns ? undefined : disabledHint}
+        />
+      ))}
+    </nav>
+  );
+}
+
 /**
  * One campaign in the dashboard's list: its poster fan, name, target and
  * actions. Hovering or focusing the card spreads the fan.
@@ -56,7 +118,6 @@ export default function CampaignCard({
   sampleScanUrl,
 }: CampaignCardProps) {
   const [active, hoverHandlers] = useHover();
-  const hasDesigns = campaign.posterDesigns.length > 0;
 
   return (
     <li className={styles.card} {...hoverHandlers}>
@@ -67,41 +128,9 @@ export default function CampaignCard({
           spread={active}
         />
       </div>
-
       <div className={styles.body}>
-        <div className={styles.nameRow}>
-          <h3 className={styles.nameHeading}>
-            <Link
-              href={routeNames.campaign(campaign.id)}
-              className={styles.name}
-              title={campaign.name}
-            >
-              {campaign.name}
-            </Link>
-          </h3>
-          <div className={styles.settings}>
-            <EditCampaignDialog campaign={campaign} />
-          </div>
-        </div>
-        <p className={styles.target}>{campaign.target}</p>
-
-        <nav className={styles.actions} aria-label={`${campaign.name} actions`}>
-          {campaignActions(campaign).map(({ label, href, disabledHint }) =>
-            disabledHint && !hasDesigns ? (
-              <span
-                key={label}
-                className={styles.actionDisabled}
-                title={disabledHint}
-              >
-                {label}
-              </span>
-            ) : (
-              <Link key={label} href={href} className={styles.action}>
-                {label}
-              </Link>
-            ),
-          )}
-        </nav>
+        <CampaignHeader campaign={campaign} />
+        <CampaignActions campaign={campaign} />
       </div>
     </li>
   );
