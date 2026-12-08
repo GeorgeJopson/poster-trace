@@ -1,9 +1,7 @@
 "use client";
 
-import BaseDialog, {
-  type BaseDialogProps,
-  DialogCloseButton,
-} from "@/components/BaseDialog";
+import BaseDialog, { type BaseDialogProps } from "@/components/BaseDialog";
+import DialogCloseButton from "@/components/DialogCloseButton";
 import * as RadixDialog from "@radix-ui/react-dialog";
 
 import styles from "./CentralDialog.module.css";
