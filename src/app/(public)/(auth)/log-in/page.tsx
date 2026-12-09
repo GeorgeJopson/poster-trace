@@ -5,18 +5,18 @@ import Link from "next/link";
 
 import { ClientAuthService } from "@clientApplication/services/ClientAuthService";
 import AuthCardForm from "@/components/AuthCardForm";
-import { TextInput } from "@/components/Form";
+import TextInput from "@/components/TextInput";
 import PasswordResetLink from "@/components/PasswordResetLink";
 import { routeNames } from "@/routeNames";
 
-import { PublicNavBarSpacer } from "@/components/PublicNavigation";
+import PublicNavigation from "@/components/PublicNavigation";
 import styles from "./LogIn.module.css";
 import ResetSuccessNotice from "./_components/ResetSuccessNotice";
 
 export default function SignIn() {
   return (
     <>
-      <PublicNavBarSpacer />
+      <PublicNavigation spacer />
       <AuthCardForm
         actionName="Log In"
         pendingText="Logging In …"
