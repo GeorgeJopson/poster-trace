@@ -1,7 +1,7 @@
 "use client";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
-import { SubmitButton } from "@/components/Form";
+import SubmitButton from "@/components/SubmitButton";
 
 import PosterLocationMap from "../PosterLocationMap";
 import styles from "./ReviewStep.module.css";

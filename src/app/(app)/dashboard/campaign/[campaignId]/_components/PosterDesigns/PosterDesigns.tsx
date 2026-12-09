@@ -1,8 +1,8 @@
 import type { PosterDesignDto } from "@application/dto/PosterDesignDto";
 
 import { posterDesignLabel } from "../../posterDesignLabel";
-import CreatePosterDesignDialog from "../CreatePosterDesignDialog/CreatePosterDesignDialog";
-import GeneratePostersDialog from "../GeneratePostersDialog/GeneratePostersDialog";
+import CreatePosterDesignDialog from "../CreatePosterDesignDialog";
+import GeneratePostersDialog from "../GeneratePostersDialog";
 import styles from "./PosterDesigns.module.css";
 
 interface PosterDesignsProps {

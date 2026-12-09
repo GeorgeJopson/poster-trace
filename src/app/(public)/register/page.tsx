@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import CentralColumn from "@/components/CentralColumn";
 import Header from "@/components/Header";
-import { PublicNavBarSpacer } from "@/components/PublicNavigation";
+import PublicNavigation from "@/components/PublicNavigation";
 
 import styles from "./Register.module.css";
 import PosterReader from "./_components/PosterReader";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <>
-      <PublicNavBarSpacer />
+      <PublicNavigation spacer />
       <CentralColumn>
         <div className={styles.wrapper}>
           <Header variant="heading">Register a Poster</Header>

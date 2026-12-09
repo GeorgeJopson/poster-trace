@@ -4,14 +4,14 @@ import Link from "next/link";
 
 import { ClientAuthService } from "@clientApplication/services/ClientAuthService";
 import AuthCardForm from "@/components/AuthCardForm";
-import { TextInput } from "@/components/Form";
+import TextInput from "@/components/TextInput";
 import { routeNames } from "@/routeNames";
-import { PublicNavBarSpacer } from "@/components/PublicNavigation";
+import PublicNavigation from "@/components/PublicNavigation";
 
 export default function SignUp() {
   return (
     <>
-      <PublicNavBarSpacer />
+      <PublicNavigation spacer />
       <AuthCardForm
         actionName="Sign Up"
         pendingText="Signing Up …"

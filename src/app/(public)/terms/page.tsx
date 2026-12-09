@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import UnderConstruction from "@/components/UnderConstruction";
-import { PublicNavBarSpacer } from "@/components/PublicNavigation";
+import PublicNavigation from "@/components/PublicNavigation";
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <>
-      <PublicNavBarSpacer />
+      <PublicNavigation spacer />
       <UnderConstruction />
     </>
   );

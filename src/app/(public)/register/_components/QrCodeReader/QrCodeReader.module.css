@@ -1,3 +1,6 @@
+/* The placeholder shown while the reader loads. Keep in step with .frame in
+   _components/CameraReader/CameraReader.module.css, so the page doesn't jump
+   when the reader replaces it. */
 .frame {
   width: 100%;
   max-width: 480px;
@@ -5,16 +8,4 @@
   overflow: hidden;
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-grey) 40%, transparent);
-}
-
-.video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.error {
-  color: var(--color-error);
-  font-size: var(--font-size-body);
 }
