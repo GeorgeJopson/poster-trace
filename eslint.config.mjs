@@ -2,6 +2,7 @@ import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTypeScript from "eslint-config-next/typescript";
+import componentLayout from "./eslint-rules/component-layout.mjs";
 
 // Layer dependency rules (see docs/adr/0001-four-layer-ddd-architecture.md):
 //
@@ -216,6 +217,12 @@ const eslintConfig = defineConfig([
     // _components/ (see CODING_STANDARDS.md).
     files: ["src/**/*.tsx"],
     rules: { "react/no-multi-comp": ["error", { ignoreStateless: false }] },
+  },
+  {
+    // Each component is <Name>/<Name>.tsx (see CODING_STANDARDS.md).
+    files: ["src/**/*.tsx"],
+    plugins: { local: { rules: { "component-layout": componentLayout } } },
+    rules: { "local/component-layout": "error" },
   },
   {
     // Better Auth's route handler serves the module-level `auth` (see
