@@ -1,0 +1,23 @@
+.action,
+.actionDisabled {
+  padding: 2px 0;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.action {
+  color: var(--color-green-800);
+}
+
+.action:hover {
+  color: var(--color-green-950);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actionDisabled {
+  color: var(--color-border);
+  cursor: not-allowed;
+}

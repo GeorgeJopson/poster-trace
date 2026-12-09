@@ -1,8 +1,8 @@
 import React from "react";
 import ContentGroup from "@/components/ContentGroup";
 import CentralColumn from "@/components/CentralColumn";
-import PosterFan from "./PosterFan";
-import HeaderContent from "./HeaderContent";
+import PosterFan from "./_components/PosterFan";
+import HeaderContent from "./_components/HeaderContent";
 import { PublicNavBarSpacer } from "@/components/PublicNavigation";
 import PosterRow from "@/components/PosterRow";
 import { stockPosters } from "@/imageDetails";

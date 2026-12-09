@@ -12,7 +12,7 @@ import MapLibreMap, {
   MAP_COLOURS,
 } from "@/components/MapLibreMap";
 
-import styles from "./ScanMap.module.css";
+import styles from "./ScanMapCanvas.module.css";
 
 /** Street level: posters are labelled with their scan counts from here. */
 const STREET_ZOOM = 15;

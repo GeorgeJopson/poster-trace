@@ -1,7 +1,7 @@
 import React from "react";
 import Header from "@/components/Header";
 import CentralColumn from "@/components/CentralColumn";
-import ProblemCard from "./ProblemCard";
+import ProblemCard from "./_components/ProblemCard";
 import Image from "next/image";
 import { icons } from "@/imageDetails";
 import styles from "./ProblemSection.module.css";

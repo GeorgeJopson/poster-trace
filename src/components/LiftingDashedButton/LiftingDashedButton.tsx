@@ -1,38 +1,19 @@
 "use client";
 import { animated } from "@react-spring/web";
-import Image from "next/image";
 import type { ComponentPropsWithRef, ElementType } from "react";
 
 import DashedButton from "@/components/DashedButton";
-import { useHover, useLift, useWobble } from "@/utils/springs";
+import { useHover, useLift } from "@/utils/springs";
 
+import WobblingIcon, {
+  type WobblingIconDetails,
+} from "./_components/WobblingIcon";
 import styles from "./LiftingDashedButton.module.css";
-
-interface WobblingIconDetails {
-  src: string;
-  size: number;
-  degrees: number;
-}
 
 type LiftingDashedButtonProps<T extends ElementType> = {
   as?: T;
   icon?: WobblingIconDetails;
 } & Omit<ComponentPropsWithRef<T>, "as" | "style">;
-
-function WobblingIcon({
-  icon: { src, size, degrees },
-  active,
-}: {
-  icon: WobblingIconDetails;
-  active: boolean;
-}) {
-  const wobble = useWobble(active, degrees);
-  return (
-    <animated.span style={wobble} className={styles.icon}>
-      <Image src={src} alt="" width={size} height={size} aria-hidden />
-    </animated.span>
-  );
-}
 
 /**
  * A DashedButton that lifts while hovered or focused, with an optional

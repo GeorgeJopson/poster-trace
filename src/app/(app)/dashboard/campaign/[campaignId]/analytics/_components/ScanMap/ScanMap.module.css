@@ -9,10 +9,6 @@
   font-weight: 400;
 }
 
-.map {
-  height: 400px;
-}
-
 .note {
   color: var(--color-text-muted);
 }

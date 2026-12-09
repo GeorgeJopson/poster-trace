@@ -20,82 +20,12 @@
   gap: 2px;
 }
 
-.nameRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-/* Holds the name link, so screen readers can jump between campaigns. The
-   name gives way so the gear always fits. */
-.nameHeading {
-  font: inherit;
-  min-width: 0;
-}
-
-.settings {
-  flex-shrink: 0;
-}
-
-.name {
-  display: block;
-  font-family: var(--font-bungee), sans-serif;
-  font-size: 1.25rem;
-  color: var(--color-green-950);
-  text-decoration: none;
-
-  /* A long unbroken name breaks rather than pushing into the gear. */
-  overflow-wrap: anywhere;
-}
-
-.target {
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Minimal text actions, spaced apart with no dividers, so they wrap
-   cleanly. */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  margin-top: 8px;
-}
-
-.action,
-.actionDisabled {
-  padding: 2px 0;
-  font-weight: 700;
-  font-size: 0.875rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.action {
-  color: var(--color-green-800);
-}
-
-.action:hover {
-  color: var(--color-green-950);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.actionDisabled {
-  color: var(--color-border);
-  cursor: not-allowed;
-}
-
 /* ---------- One column, when the list is under 480px wide ----------
    The card stacks: name and gear, target, posters centred, then the actions
    spread across a footer under a thin rule. .body steps aside
    (display: contents) so its children join the card's grid and the fan can
-   sit between them. */
+   sit between them. CampaignHeader and CampaignActions place themselves in
+   the "name", "target" and "actions" areas. */
 @container (width < 480px) {
   .card {
     display: grid;
@@ -110,31 +40,8 @@
     display: contents;
   }
 
-  .nameRow {
-    grid-area: name;
-  }
-
-  /* One line, ending in "…"; the link's title shows the full name. */
-  .name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .target {
-    grid-area: target;
-  }
-
   .fan {
     grid-area: fan;
     margin-top: 12px;
-  }
-
-  .actions {
-    grid-area: actions;
-    justify-content: space-between;
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid var(--color-green-100);
   }
 }

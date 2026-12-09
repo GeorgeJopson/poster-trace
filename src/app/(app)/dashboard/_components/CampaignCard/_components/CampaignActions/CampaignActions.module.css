@@ -1,0 +1,22 @@
+/* Minimal text actions, spaced apart with no dividers, so they wrap
+   cleanly. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+/* One column, when the campaign list is under 480px wide: the actions spread
+   across a footer under a thin rule, in the card's grid (see
+   CampaignCard.module.css). */
+@container (width < 480px) {
+  .actions {
+    grid-area: actions;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-green-100);
+  }
+}

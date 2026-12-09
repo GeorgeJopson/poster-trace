@@ -15,7 +15,9 @@ import { createPosterDesign } from "../../actions";
 import { useCampaignId, useSampleScanUrl } from "../CampaignContext";
 
 import styles from "./CreatePosterDesignDialog.module.css";
-import PosterDesignFields, { type SliderField } from "./PosterDesignFields";
+import PosterDesignFields, {
+  type SliderField,
+} from "./_components/PosterDesignFields";
 import {
   DEFAULT_QR_PLACEMENT,
   dragQrCode,
@@ -25,7 +27,7 @@ import {
   type ImagePoint,
   type NudgeDirection,
 } from "./qrPlacementEditing";
-import QrPositionControls from "./QrPositionControls";
+import QrPositionControls from "./_components/QrPositionControls";
 
 const ARROW_KEYS: Record<string, NudgeDirection> = {
   ArrowUp: "up",

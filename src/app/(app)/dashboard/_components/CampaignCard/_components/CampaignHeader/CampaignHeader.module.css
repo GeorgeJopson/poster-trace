@@ -1,0 +1,55 @@
+.nameRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Holds the name link, so screen readers can jump between campaigns. The
+   name gives way so the gear always fits. */
+.nameHeading {
+  font: inherit;
+  min-width: 0;
+}
+
+.settings {
+  flex-shrink: 0;
+}
+
+.name {
+  display: block;
+  font-family: var(--font-bungee), sans-serif;
+  font-size: 1.25rem;
+  color: var(--color-green-950);
+  text-decoration: none;
+
+  /* A long unbroken name breaks rather than pushing into the gear. */
+  overflow-wrap: anywhere;
+}
+
+.target {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One column, when the campaign list is under 480px wide: these sit in the
+   card's grid (see CampaignCard.module.css). */
+@container (width < 480px) {
+  .nameRow {
+    grid-area: name;
+  }
+
+  /* One line, ending in "…"; the link's title shows the full name. */
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .target {
+    grid-area: target;
+  }
+}

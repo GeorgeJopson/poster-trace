@@ -1,0 +1,15 @@
+.step {
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+
+.stepTitle {
+  font-weight: 800;
+  color: var(--color-green-950);
+}
+
+.stepText {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}

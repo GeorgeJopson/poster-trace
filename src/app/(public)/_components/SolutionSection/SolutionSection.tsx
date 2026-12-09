@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import CentralColumn from "@/components/CentralColumn";
 import React from "react";
-import List from "./List";
+import List from "./_components/List";
 import PosterRow from "@/components/PosterRow";
 import { stockPosters } from "@/imageDetails";
 import styles from "./SolutionSection.module.css";

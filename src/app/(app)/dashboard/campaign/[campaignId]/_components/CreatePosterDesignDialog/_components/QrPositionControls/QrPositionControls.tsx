@@ -9,7 +9,7 @@ import {
   canNudgeQrCode,
   isDefaultQrPlacement,
   type NudgeDirection,
-} from "./qrPlacementEditing";
+} from "../../qrPlacementEditing";
 import styles from "./QrPositionControls.module.css";
 
 type QrPositionControlsProps = {
