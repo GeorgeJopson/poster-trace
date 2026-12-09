@@ -1,0 +1,17 @@
+.character {
+  display: inline-block;
+  transition: scale 0.1s;
+}
+
+.character:hover {
+  scale: 1.2;
+}
+
+.word {
+  display: inline-block;
+}
+
+.line {
+  display: block;
+  padding-bottom: 8px;
+}

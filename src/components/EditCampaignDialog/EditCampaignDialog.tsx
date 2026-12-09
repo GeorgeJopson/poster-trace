@@ -8,7 +8,7 @@ import { animated } from "@react-spring/web";
 
 import CentralDialog from "@/components/CentralDialog";
 import useBoop from "@/utils/useBoop";
-import EditCampaignForm from "./EditCampaignForm";
+import EditCampaignForm from "./_components/EditCampaignForm";
 import styles from "./EditCampaignDialog.module.css";
 
 interface EditCampaignDialogProps {

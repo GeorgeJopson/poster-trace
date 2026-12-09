@@ -1,7 +1,7 @@
 import type { ScanMapDto } from "@application/dto/AnalyticsDto";
 
 import styles from "./ScanMap.module.css";
-import ScanMapCanvas from "./ScanMapCanvas";
+import ScanMapCanvas from "./_components/ScanMapCanvas";
 
 interface ScanMapProps {
   scanMap: ScanMapDto;

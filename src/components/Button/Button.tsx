@@ -1,6 +1,6 @@
-import BaseButton from "./BaseButton";
-import ParticleButton from "./effects/ParticleButton";
-import ShrinkOnHoverWrapper from "./effects/ShrinkOnHoverWrapper";
+import BaseButton from "./_components/BaseButton";
+import ParticleButton from "./_components/ParticleButton";
+import ShrinkOnHoverWrapper from "./_components/ShrinkOnHoverWrapper";
 import styles from "./Button.module.css";
 import React from "react";
 

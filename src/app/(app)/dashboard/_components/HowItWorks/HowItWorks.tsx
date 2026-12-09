@@ -1,12 +1,7 @@
-import NumberBadge from "@/components/NumberBadge";
 import Sticker from "@/components/Sticker";
 
+import Step, { type StepDetails } from "./_components/Step";
 import styles from "./HowItWorks.module.css";
-
-interface StepDetails {
-  title: string;
-  text: string;
-}
 
 const STEPS: StepDetails[] = [
   {
@@ -26,20 +21,6 @@ const STEPS: StepDetails[] = [
     text: "See which posters get scanned, and where.",
   },
 ];
-
-/** One step, numbered. The badge is hidden from screen readers, which
- *  announce the list's own numbering instead. */
-function Step({ number, step }: { number: number; step: StepDetails }) {
-  return (
-    <li className={styles.step}>
-      <NumberBadge aria-hidden>{number}</NumberBadge>
-      <div>
-        <p className={styles.stepTitle}>{step.title}</p>
-        <p className={styles.stepText}>{step.text}</p>
-      </div>
-    </li>
-  );
-}
 
 /** The steps of running a campaign, in order, under a sticker heading. */
 export default function HowItWorks() {

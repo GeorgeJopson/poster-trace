@@ -1,5 +1,5 @@
 import React from "react";
-import HeaderButtonGroup from "./HeaderButtonGroup";
+import HeaderButtonGroup from "./_components/HeaderButtonGroup";
 import Header from "@/components/Header";
 import styles from "./HeaderContent.module.css";
 
