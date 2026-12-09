@@ -54,6 +54,28 @@ function infrastructureExcept(allowed, message) {
     : { regex: `^@infrastructure/(?!(${allowed.join("|")})$)`, message };
 }
 
+// Where components live (see CODING_STANDARDS.md): a route's or component's
+// own components in its _components/, shared ones in src/components/<Name>/.
+const componentPlacementPatterns = [
+  {
+    // Any path into a _components/ folder but the importer's own
+    // (./_components/...), whether it goes up, down or through an alias.
+    regex: String.raw`^(?!\./_components/)(.*/)?_components(/|$)`,
+    message:
+      "Import only your own ./_components/. A component used elsewhere moves to src/components/<Name>/ and is imported as @/components/<Name>.",
+  },
+  {
+    regex: String.raw`^(?!\./[^/]+\.module\.css$).*\.module\.css$`,
+    message:
+      "A component imports only its own CSS module, as ./<Name>.module.css. Repeat the rules it needs instead.",
+  },
+  {
+    group: ["@/components/*/**"],
+    message:
+      "Import a shared component through its index.ts, as @/components/<Name>.",
+  },
+];
+
 /**
  * The presentation rules, allowing the infrastructure modules in
  * `allowedInfrastructure` and the Better Auth modules in `allowedBetterAuth`.
@@ -89,6 +111,7 @@ function presentationPatterns(
       group: ["drizzle-orm", "drizzle-orm/**", "@netlify/**", "server-only"],
       message: "Presentation goes through the application layer.",
     },
+    ...componentPlacementPatterns,
   ];
 }
 

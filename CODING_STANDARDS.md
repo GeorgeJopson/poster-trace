@@ -39,7 +39,7 @@ Rules for review. Lint already enforces which layer may import which, and that e
 - **Forms validate through `@application/validation`**, not by calling domain factories. They may read domain constants such as `CampaignTarget.MAX_LENGTH` and `QrPlacement.RANGES`.
 - **Client Components reach auth through `@clientApplication`.**
 - **Per-request caching** (React `cache()`) lives in presentation, because services are process-wide singletons.
-- **Component placement.** A component that could be used on more than one page lives in `src/components/<Name>/` (`Name.tsx`, `Name.module.css`, `index.ts`); one used by a single page lives in that route's `_components/`. Each component owns its CSS module, even if that repeats a few rules.
+- **Component placement.** A component that could be used on more than one page lives in `src/components/<Name>/` (`Name.tsx`, `Name.module.css`, `index.ts`); one used by a single page lives in that route's `_components/`, and one used only inside another component lives in that component's `_components/`. Lint enforces the imports this implies.
 - **Small components.** When a component's JSX gets hard to take in at a glance, split it into named sub-components kept in the same file and not exported, until another file needs them; then the sub-component moves to its own file.
 - **Reuse.** A UI pattern that repeats, or is plainly generic (a numbered badge, a lifting button), becomes a shared component in `src/components` rather than inline markup.
 - **CSS before JS for presentation.** Visual effects use CSS where the platform can do it, including new CSS features with a fallback for browsers that lack them, rather than values computed in JS and passed down as props.
@@ -56,3 +56,4 @@ Rules for review. Lint already enforces which layer may import which, and that e
 - **Presentation is covered by end-to-end tests** in `tests/e2e/`. Find elements by role and label, not by CSS classes.
 - **Pure helpers**, in `src/utils/` or beside the component that uses them, with logic worth checking on its own (e.g. `drawPosterPdf`, `scanSeries`) may also get unit tests in `tests/presentation/`.
 - **Local lint rules** in `eslint-rules/` are tested with ESLint's `RuleTester` in `tests/eslint-rules/`.
+- **Lint config** is tested in `tests/lint/`, by linting sample code with the repo's config.

@@ -5,10 +5,10 @@ import React, { useState } from "react";
 import BlurredGlass from "@/components/BlurredGlass";
 import CentralColumn from "@/components/CentralColumn";
 import IconButton from "@/components/IconButton";
+import NavPane from "@/components/NavPane";
 import SlideDownDialog from "@/components/SlideDownDialog";
 import { icons } from "@/imageDetails";
 
-import NavPane from "../_components/NavPane";
 import MobileNavBar from "./_components/MobileNavBar";
 import styles from "./AppMobileNav.module.css";
 

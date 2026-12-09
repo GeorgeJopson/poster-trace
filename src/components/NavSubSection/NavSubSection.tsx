@@ -1,7 +1,7 @@
 import React, { useId } from "react";
 import Link from "next/link";
 
-import NavLink from "../_components/NavLink";
+import NavLink from "./_components/NavLink";
 import styles from "./NavSubSection.module.css";
 
 type NavSubSectionProps = {
