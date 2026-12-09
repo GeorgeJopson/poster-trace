@@ -1,6 +1,9 @@
+import componentCssLayout from "./stylelint-rules/component-css-layout.mjs";
+
 /** @type {import("stylelint").Config} */
 const config = {
   extends: ["stylelint-config-standard", "stylelint-config-css-modules"],
+  plugins: [componentCssLayout],
   ignoreFiles: [
     ".next/**",
     "out/**",
@@ -41,6 +44,9 @@ const config = {
       { message: "Track work to do in GitHub Issues, not in comments" },
     ],
     "function-url-no-scheme-relative": true,
+    // Each component's CSS module is <Name>/<Name>.module.css (see
+    // CODING_STANDARDS.md).
+    "local/component-css-layout": true,
   },
   overrides: [
     {
