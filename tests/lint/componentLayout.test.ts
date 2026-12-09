@@ -101,6 +101,9 @@ describe("lint: Next.js route files keep their own names", () => {
     "error",
     "global-error",
     "not-found",
+    "global-not-found",
+    "forbidden",
+    "unauthorized",
     "default",
   ])("allows %s.tsx under src/app", async (name) => {
     expect(await layoutProblems(`src/app/(app)/dashboard/${name}.tsx`)).toEqual(

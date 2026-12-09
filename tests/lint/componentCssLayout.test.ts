@@ -54,6 +54,7 @@ describe("stylelint: a component's CSS module sits in src/components/ or a _comp
 });
 
 describe("stylelint: route styles keep their own names", () => {
+  // These folders really hold the route file: the rule looks for it on disk.
   it.each([
     ["beside a page.tsx", "src/app/(app)/dashboard/Dashboard.module.css"],
     ["beside a layout.tsx", "src/app/(app)/AppLayout.module.css"],
