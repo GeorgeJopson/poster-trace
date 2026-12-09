@@ -11,7 +11,7 @@ type DashedButtonProps<T extends ElementType> = { as?: T } & Omit<
  * The dashed button style shared by every dashed control (a button by
  * default; pass `as` for a link or an animated element). Mostly white and a
  * little see-through, so it blends into white, grey and yellow alike. Any
- * lift is up to the caller (see useLift in utils/springs).
+ * lift is up to the caller (see LiftingDashedButton).
  */
 export default function DashedButton<T extends ElementType = "button">({
   as,

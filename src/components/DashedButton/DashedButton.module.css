@@ -1,5 +1,5 @@
-/* On hover it turns more solid and casts a shadow; the lift itself is a
-   spring (useLift in utils/springs). */
+/* On hover it turns more solid and casts a shadow; LiftingDashedButton adds
+   a lift. */
 .dashed {
   border: 2px dashed var(--color-green-700);
   background: color-mix(in srgb, var(--color-white) 82%, transparent);

@@ -1,15 +1,9 @@
 "use client";
-// "Share with helpers", in the shared dashed button style. On hover or focus
-// it lifts and its Feather icon wobbles, both on springs. The hover is
-// tracked on a still wrapper so the lift can't flicker it.
-import { animated } from "@react-spring/web";
-import Image from "next/image";
 import { useState } from "react";
 
-import DashedButton from "@/components/DashedButton";
+import LiftingDashedButton from "@/components/LiftingDashedButton";
 import { icons } from "@/imageDetails";
 import { registerUrl } from "@/utils/registerUrl";
-import { useHover, useLift, useWobble } from "@/utils/springs";
 
 import styles from "./ShareButton.module.css";
 
@@ -54,30 +48,15 @@ function useShare() {
 
 export default function ShareButton() {
   const [copied, share] = useShare();
-  const [active, handlers] = useHover();
-  const lift = useLift(active);
-  const wobble = useWobble(active, 12);
 
   return (
-    <div className={styles.hoverArea} {...handlers}>
-      <DashedButton
-        as={animated.button}
-        type="button"
-        style={lift}
-        className={styles.share}
-        onClick={share}
-      >
-        <animated.span style={wobble} className={styles.icon}>
-          <Image
-            src={icons.share.src}
-            alt=""
-            width={22}
-            height={22}
-            aria-hidden
-          />
-        </animated.span>
-        {copied ? "Link copied!" : "Share with helpers"}
-      </DashedButton>
-    </div>
+    <LiftingDashedButton
+      type="button"
+      icon={{ src: icons.share.src, size: 22, degrees: 12 }}
+      className={styles.share}
+      onClick={share}
+    >
+      {copied ? "Link copied!" : "Share with helpers"}
+    </LiftingDashedButton>
   );
 }
