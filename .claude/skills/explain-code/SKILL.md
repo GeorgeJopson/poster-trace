@@ -40,9 +40,13 @@ For every answer:
 
 - Say plainly what's right.
 - Correct what's wrong or incomplete precisely, including small nuances and slips of terminology, and say why it matters.
-- When they say they don't understand something, give a focused **recap**: build it up from a toy example, then ask 2–3 short re-check questions before the next lesson.
+- When they say they don't understand something, or an answer shows a real misconception rather than a slip, give a focused **recap**: build it up from a toy example, then ask 2–3 short re-check questions before the next lesson.
 
-Move to the next lesson only when every answer to the current one is right or has been corrected and understood.
+Ask **at most one set of re-check questions per lesson**. If several things needed a recap, that one set covers them all. Mark the re-check answers, give the correct answer to anything still wrong in a sentence or two, and start the next lesson in the same message, opening it with a correction of any misconception that's left. In the capstone, finish with those corrections instead.
+
+If the user asks to skip the re-checks or move on, give the answers and move on straight away.
+
+Move to the next lesson once every answer is marked and the one set of re-checks, if any, is marked. Never ask a second set: carry any misconception that's left into the next lesson.
 
 ## 6. Capstone
 
