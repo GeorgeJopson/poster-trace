@@ -1,18 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-
-// Next.js names these files itself, in src/app/. The Stylelint rule
-// component-css-layout shares this list.
-export const ROUTE_FILES = new Set([
-  "page",
-  "layout",
-  "template",
-  "loading",
-  "error",
-  "global-error",
-  "not-found",
-  "default",
-]);
+import {
+  isInComponentsFolder,
+  isRouteFile,
+} from "../lint-rules/componentLayout.mjs";
 
 /**
  * Every component in src/ follows the component layout (see
@@ -42,14 +33,7 @@ const componentLayout = {
     const file = context.filename;
     const name = path.basename(file, ".tsx");
     const folder = path.basename(path.dirname(file));
-    const relative = path.relative(context.cwd, file);
-    const inApp = relative.startsWith(path.join("src", "app") + path.sep);
-    // The folder that holds the component's folder.
-    const parent = path.dirname(path.dirname(relative));
-    const placed =
-      parent === path.join("src", "components") ||
-      path.basename(parent) === "_components";
-    if (inApp && ROUTE_FILES.has(name)) return {};
+    if (isRouteFile(file)) return {};
 
     return {
       ImportDeclaration(node) {
@@ -68,7 +52,8 @@ const componentLayout = {
         if (name !== folder) {
           context.report({ node, messageId: "fileName", data: { folder } });
         }
-        if (!placed) context.report({ node, messageId: "placement" });
+        if (!isInComponentsFolder(file))
+          context.report({ node, messageId: "placement" });
         if (!fs.existsSync(path.join(path.dirname(file), "index.ts"))) {
           context.report({ node, messageId: "index" });
         }
