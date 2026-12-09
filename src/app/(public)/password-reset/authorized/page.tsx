@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import InvalidResetLink from "./_components/InvalidResetLink";
 import ResetPasswordForm from "./_components/ResetPasswordForm";
-import { PublicNavBarSpacer } from "@/components/PublicNavigation";
+import PublicNavigation from "@/components/PublicNavigation";
 
 export const metadata: Metadata = {
   title: "Choose a new password",
@@ -18,7 +18,7 @@ export default async function PasswordResetAuthorizedPage(
 
   return (
     <>
-      <PublicNavBarSpacer />
+      <PublicNavigation spacer />
       {error || !tokenValue ? (
         <InvalidResetLink />
       ) : (

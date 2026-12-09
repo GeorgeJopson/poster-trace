@@ -5,7 +5,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 
 import type { RegistrationLocationInput } from "@application/dto/inputs";
 import Button from "@/components/Button";
-import { TextInput } from "@/components/Form";
+import TextInput from "@/components/TextInput";
 import { randomPosterName, resolvePosterName } from "@/utils/posterName";
 import type { PosterId } from "@domain/poster/PosterId";
 
