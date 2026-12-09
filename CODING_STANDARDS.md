@@ -1,6 +1,6 @@
 # Coding Standards
 
-Rules for review. Lint already enforces which layer may import which, and that each `.tsx` file holds one component (`eslint.config.mjs`), so this file covers only what lint can't catch. The layers and the reasons behind them are in `docs/adr/`. Use the domain words from `GLOSSARY.md`.
+Rules for review. Lint already enforces which layer may import which, that each `.tsx` file holds one component, and the component folder layout (`eslint.config.mjs`, `stylelint.config.mjs`), so this file covers only what lint can't catch. The layers and the reasons behind them are in `docs/adr/`. Use the domain words from `GLOSSARY.md`.
 
 | Layer              | Folder               |
 | ------------------ | -------------------- |
@@ -39,7 +39,7 @@ Rules for review. Lint already enforces which layer may import which, and that e
 - **Forms validate through `@application/validation`**, not by calling domain factories. They may read domain constants such as `CampaignTarget.MAX_LENGTH` and `QrPlacement.RANGES`.
 - **Client Components reach auth through `@clientApplication`.**
 - **Per-request caching** (React `cache()`) lives in presentation, because services are process-wide singletons.
-- **Component placement.** A component that could be used on more than one page lives in `src/components/<Name>/` (`Name.tsx`, `Name.module.css`, `index.ts`); one used by a single page lives in that route's `_components/`, and one used only inside another component lives in that component's `_components/`. Lint enforces the imports this implies.
+- **Component placement.** A component that could be used on more than one page lives in `src/components/<Name>/` (`Name.tsx`, `Name.module.css`, `index.ts`); one used by a single page lives in that route's `_components/`, and one used only inside another component lives in that component's `_components/`. Lint enforces this layout (`<Name>/<Name>.tsx` beside an `index.ts`, its CSS module `<Name>/<Name>.module.css`) and the imports it implies.
 - **Small components.** When a component's JSX gets hard to take in at a glance, split it into named sub-components, each in its own folder under the parent's `_components/` (`Name.tsx`, `Name.module.css`, `index.ts`). A sub-component that another component needs moves up to the nearest `_components/` they share, or to `src/components/`.
 - **Reuse.** A UI pattern that repeats, or is plainly generic (a numbered badge, a lifting button), becomes a shared component in `src/components` rather than inline markup.
 - **CSS before JS for presentation.** Visual effects use CSS where the platform can do it, including new CSS features with a fallback for browsers that lack them, rather than values computed in JS and passed down as props.

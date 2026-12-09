@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Next.js names these files itself, in src/app/.
-const ROUTE_FILES = new Set([
+// Next.js names these files itself, in src/app/. The Stylelint rule
+// component-css-layout shares this list.
+export const ROUTE_FILES = new Set([
   "page",
   "layout",
   "template",
