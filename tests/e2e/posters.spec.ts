@@ -136,6 +136,15 @@ async function openWithDesign(page: Page) {
   await dialog.getByLabel(DESIGN_FILE_LABEL).setInputFiles(await pdfFile());
   // The size slider is enabled once the image has loaded.
   await expect(dialog.getByLabel("QR size")).toBeEnabled();
+  // The preview is sized a moment later, once its controls are laid out (see
+  // QrPositionControls). Until then it's 0px wide, and a drag measured on it
+  // misses the code, so wait until it shows the A4 design at its proportions.
+  await expect
+    .poll(async () => {
+      const box = await preview(page).boundingBox();
+      return box && box.width > 0 ? box.height / box.width : null;
+    })
+    .toBeCloseTo(Math.SQRT2, 2);
 }
 
 /**
