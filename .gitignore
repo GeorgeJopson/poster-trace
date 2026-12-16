@@ -45,6 +45,7 @@ next-env.d.ts
 TODO.md
 /.agents/
 /.claude/*
+!/.claude/settings.json
 !/.claude/skills/
 /.claude/skills/netlify-*/
 /.windsurf/
