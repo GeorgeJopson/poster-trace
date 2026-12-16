@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 
 import { ClientAccountService } from "@clientApplication/services/ClientAccountService";
 import { ClientAuthService } from "@clientApplication/services/ClientAuthService";
-import Form, { SubmitButton, TextInput } from "@/components/Form";
+import Form from "@/components/Form";
+import SubmitButton from "@/components/SubmitButton";
+import TextInput from "@/components/TextInput";
 import { routeNames } from "@/routeNames";
 import useAuthFormSubmit from "@/utils/useAuthFormSubmit";
 

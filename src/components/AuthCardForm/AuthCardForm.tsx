@@ -3,7 +3,8 @@
 import React from "react";
 
 import AuthCard from "@/components/AuthCard";
-import Form, { SubmitButton } from "@/components/Form";
+import Form from "@/components/Form";
+import SubmitButton from "@/components/SubmitButton";
 import SocialSignOn from "@/components/SocialSignOn";
 import { routeNames } from "@/routeNames";
 import useAuthFormSubmit from "@/utils/useAuthFormSubmit";

@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 
 import { ClientAuthService } from "@clientApplication/services/ClientAuthService";
 import AuthCard from "@/components/AuthCard";
-import Form, { SubmitButton, TextInput } from "@/components/Form";
+import Form from "@/components/Form";
+import SubmitButton from "@/components/SubmitButton";
+import TextInput from "@/components/TextInput";
 import { routeNames } from "@/routeNames";
 import useAuthFormSubmit from "@/utils/useAuthFormSubmit";
 

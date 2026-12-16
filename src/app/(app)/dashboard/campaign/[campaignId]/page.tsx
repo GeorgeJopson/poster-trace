@@ -6,8 +6,8 @@ import { withSignInRedirect } from "@/utils/withSignInRedirect";
 
 import { getCampaign } from "./getCampaign";
 import { CampaignProvider } from "./_components/CampaignContext";
-import CampaignHeader from "./_components/CampaignHeader/CampaignHeader";
-import PosterDesigns from "./_components/PosterDesigns/PosterDesigns";
+import CampaignHeader from "./_components/CampaignHeader";
+import PosterDesigns from "./_components/PosterDesigns";
 
 export default async function CampaignPage({
   params,

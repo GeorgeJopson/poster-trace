@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { routeNames } from "@/routeNames";
-import { PublicNavBarSpacer } from "@/components/PublicNavigation";
+import PublicNavigation from "@/components/PublicNavigation";
 
 export const metadata: Metadata = {
   title: "Poster not found",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PosterNotFoundPage() {
   return (
     <div>
-      <PublicNavBarSpacer />
+      <PublicNavigation spacer />
       <h1>Poster not found</h1>
       <p>
         This poster&apos;s QR code doesn&apos;t lead anywhere. The poster may

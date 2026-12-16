@@ -4,7 +4,8 @@ import { useActionState } from "react";
 
 import Button from "@/components/Button";
 import CentralDialog from "@/components/CentralDialog";
-import { SubmitButton, TextInput } from "@/components/Form";
+import SubmitButton from "@/components/SubmitButton";
+import TextInput from "@/components/TextInput";
 
 import { deleteAccount } from "./actions";
 import styles from "./DeleteAccountDialog.module.css";
