@@ -43,13 +43,14 @@ next-env.d.ts
 
 # Project
 TODO.md
-/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/netlify-*/
 /.claude/*
 !/.claude/settings.json
 !/.claude/skills/
 /.claude/skills/netlify-*/
 /.windsurf/
-/skills-lock.json
 
 # created by netlify dev
 /deno.lock

@@ -2,3 +2,8 @@
 netlify/database/migrations/
 # Written and re-added by `next dev`.
 AGENTS.md
+# Third-party skills, kept identical to upstream (hashed in skills-lock.json).
+.agents/
+.claude/skills/
+!.claude/skills/explain-code/
+skills-lock.json
