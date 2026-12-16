@@ -33,13 +33,15 @@ const componentLayout = {
     const file = context.filename;
     const name = path.basename(file, ".tsx");
     const folder = path.basename(path.dirname(file));
-    if (isRouteFile(file)) return {};
 
-    return {
+    /** @type {import("eslint").Rule.RuleListener} */
+    const listener = {
       ImportDeclaration(node) {
         // Lint already allows only ./<X>.module.css; here <X> must be the
         // component's own name.
-        const match = /^\.\/([^/]+)\.module\.css$/.exec(node.source.value);
+        const match = /^\.\/([^/]+)\.module\.css$/.exec(
+          String(node.source.value),
+        );
         if (match && match[1] !== name) {
           context.report({
             node: node.source,
@@ -59,6 +61,7 @@ const componentLayout = {
         }
       },
     };
+    return isRouteFile(file) ? {} : listener;
   },
 };
 

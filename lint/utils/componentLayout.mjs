@@ -21,12 +21,20 @@ const ROUTE_FILES = new Set([
   "default",
 ]);
 
-/** `file`'s path from the repo root, wherever the linter runs from. */
+/**
+ * `file`'s path from the repo root, wherever the linter runs from.
+ *
+ * @param {string} file
+ */
 export function repoPath(file) {
   return path.relative(REPO_ROOT, path.resolve(file));
 }
 
-/** Whether `file` is a Next.js route file, such as src/app/(app)/page.tsx. */
+/**
+ * Whether `file` is a Next.js route file, such as src/app/(app)/page.tsx.
+ *
+ * @param {string} file
+ */
 export function isRouteFile(file) {
   return (
     repoPath(file).startsWith(APP + path.sep) &&
@@ -34,7 +42,11 @@ export function isRouteFile(file) {
   );
 }
 
-/** Whether `folder` holds a Next.js route file, so its styles are a route's. */
+/**
+ * Whether `folder` holds a Next.js route file, so its styles are a route's.
+ *
+ * @param {string} folder
+ */
 export function isRouteFolder(folder) {
   return [...ROUTE_FILES].some((name) => {
     const file = path.join(folder, `${name}.tsx`);
@@ -45,6 +57,8 @@ export function isRouteFolder(folder) {
 /**
  * Whether the component folder holding `file` sits directly in
  * src/components/ or a _components/ folder.
+ *
+ * @param {string} file
  */
 export function isInComponentsFolder(file) {
   const parent = path.dirname(path.dirname(repoPath(file)));

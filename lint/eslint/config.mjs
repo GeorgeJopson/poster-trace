@@ -17,6 +17,17 @@ import componentLayout from "./component-layout.mjs";
 // the server and the browser share lives in one place.
 // di/, scripts/ and tests/ have no import restrictions.
 
+/**
+ * A pattern of @typescript-eslint/no-restricted-imports.
+ *
+ * @typedef {{
+ *   group?: string[],
+ *   regex?: string,
+ *   message: string,
+ *   allowTypeImports?: boolean,
+ * }} ImportPattern
+ */
+
 const frameworks = {
   group: [
     "next",
@@ -46,7 +57,13 @@ const infrastructure = {
   message: "Only di wires in infrastructure.",
 };
 
-/** Infrastructure that `allowed` doesn't list, with `message`. */
+/**
+ * Infrastructure that `allowed` doesn't list, with `message`.
+ *
+ * @param {string[]} allowed
+ * @param {string} message
+ * @returns {ImportPattern}
+ */
 function infrastructureExcept(allowed, message) {
   return allowed.length === 0
     ? { group: ["@infrastructure/**"], message }
@@ -78,6 +95,10 @@ const componentPlacementPatterns = [
 /**
  * The presentation rules, allowing the infrastructure modules in
  * `allowedInfrastructure` and the Better Auth modules in `allowedBetterAuth`.
+ *
+ * @param {string[]} allowedInfrastructure
+ * @param {string[]} allowedBetterAuth
+ * @returns {ImportPattern[]}
  */
 function presentationPatterns(
   allowedInfrastructure = [],
@@ -124,6 +145,7 @@ const NOT_A_COLOUR =
   "/^(var\\(|currentcolor$|transparent$|inherit$|initial$|unset$|none$)/i";
 const COLOUR_MESSAGE =
   "Define colours in src/app/global.css and use them through var(--color-…).";
+/** @type {import("eslint").Linter.RulesRecord} */
 const noColourLiterals = {
   "no-restricted-syntax": [
     "error",
@@ -137,9 +159,15 @@ const noColourLiterals = {
   ],
 };
 
+/**
+ * @param {ImportPattern[]} patterns
+ * @returns {import("eslint").Linter.RulesRecord}
+ */
 function layerRule(patterns) {
+  /** @type {"error"} */
+  const severity = "error";
   return {
-    "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
+    "@typescript-eslint/no-restricted-imports": [severity, { patterns }],
   };
 }
 
@@ -213,7 +241,7 @@ const eslintConfig = defineConfig([
     rules: layerRule(presentationPatterns()),
   },
   {
-    // Each .tsx file holds one component. Its sub-components live in its
+    // Each .tsx file holds one component. Its subcomponents live in its
     // _components/ (see CODING_STANDARDS.md).
     files: ["src/**/*.tsx"],
     rules: { "react/no-multi-comp": ["error", { ignoreStateless: false }] },

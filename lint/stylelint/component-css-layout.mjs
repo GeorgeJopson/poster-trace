@@ -21,26 +21,38 @@ const messages = stylelint.utils.ruleMessages(ruleName, {
  * folder directly in src/components/ or a _components/ folder. A route's
  * styles, beside its page.tsx or layout.tsx, are exempt.
  *
- * @type {import("stylelint").Rule}
+ * @param {boolean} primary
  */
-const componentCssLayout = (primary) => (root, result) => {
-  if (!stylelint.utils.validateOptions(result, ruleName, { actual: primary })) {
-    return;
-  }
-  const file = root.source?.input.file;
-  if (!file?.endsWith(".module.css")) return;
-  if (!repoPath(file).startsWith(`src${path.sep}`)) return;
-  if (isRouteFolder(path.dirname(file))) return;
+const checkComponentCssLayout = (primary) => {
+  /**
+   * @param {import("postcss").Root} root
+   * @param {import("stylelint").PostcssResult} result
+   */
+  return (root, result) => {
+    if (
+      !stylelint.utils.validateOptions(result, ruleName, { actual: primary })
+    ) {
+      return;
+    }
+    const file = root.source?.input.file;
+    if (!file?.endsWith(".module.css")) return;
+    if (!repoPath(file).startsWith(`src${path.sep}`)) return;
+    if (isRouteFolder(path.dirname(file))) return;
 
-  const report = (message) =>
-    stylelint.utils.report({ ruleName, result, node: root, message });
-  const name = path.basename(file, ".module.css");
-  const folder = path.basename(path.dirname(file));
-  if (name !== folder) report(messages.fileName(folder));
-  if (!isInComponentsFolder(file)) report(messages.placement);
+    /** @param {string} message */
+    const report = (message) =>
+      stylelint.utils.report({ ruleName, result, node: root, message });
+    const name = path.basename(file, ".module.css");
+    const folder = path.basename(path.dirname(file));
+    if (name !== folder) report(messages.fileName(folder));
+    if (!isInComponentsFolder(file)) report(messages.placement);
+  };
 };
 
-componentCssLayout.ruleName = ruleName;
-componentCssLayout.messages = messages;
+/** @type {import("stylelint").Rule} */
+const componentCssLayout = Object.assign(checkComponentCssLayout, {
+  ruleName,
+  messages,
+});
 
 export default stylelint.createPlugin(ruleName, componentCssLayout);
