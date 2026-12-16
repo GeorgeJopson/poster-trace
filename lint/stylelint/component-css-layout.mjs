@@ -4,7 +4,7 @@ import {
   isInComponentsFolder,
   isRouteFolder,
   repoPath,
-} from "../lint-rules/componentLayout.mjs";
+} from "../utils/componentLayout.mjs";
 
 const ruleName = "local/component-css-layout";
 

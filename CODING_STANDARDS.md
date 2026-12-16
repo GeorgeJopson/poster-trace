@@ -1,6 +1,6 @@
 # Coding Standards
 
-Rules for review. Lint already enforces which layer may import which, that each `.tsx` file holds one component, and the component folder layout (`eslint.config.mjs`, `stylelint.config.mjs`), so this file covers only what lint can't catch. The layers and the reasons behind them are in `docs/adr/`. Use the domain words from `GLOSSARY.md`.
+Rules for review. Lint already enforces which layer may import which, that each `.tsx` file holds one component, and the component folder layout (`lint/`), so this file covers only what lint can't catch. The layers and the reasons behind them are in `docs/adr/`. Use the domain words from `GLOSSARY.md`.
 
 | Layer              | Folder               |
 | ------------------ | -------------------- |
@@ -55,4 +55,4 @@ Rules for review. Lint already enforces which layer may import which, that each 
 - **`tests/infrastructure/db/` is the authority on Postgres behaviour**: it runs against real Postgres (`npm run test:db`), so test each query's edge cases there.
 - **Presentation is covered by end-to-end tests** in `tests/e2e/`. Find elements by role and label, not by CSS classes.
 - **Pure helpers**, in `src/utils/` or beside the component that uses them, with logic worth checking on its own (e.g. `drawPosterPdf`, `scanSeries`) may also get unit tests in `tests/presentation/`.
-- **Lint config** is tested in `tests/lint/`, by linting sample code with the repo's config.
+- **Lint config** is tested in `tests/lint/eslint/` and `tests/lint/stylelint/`, by linting sample code with the repo's config.

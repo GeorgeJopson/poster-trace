@@ -29,7 +29,7 @@ const OTHERS_COMPONENTS = /Import only your own \.\/_components/;
 const OTHERS_CSS_MODULE = /imports only its own CSS module/;
 const INSIDE_SHARED_COMPONENT = /through its index\.ts/;
 
-describe("lint: no reaching into another route's or component's _components", () => {
+describe("eslint: no reaching into another route's or component's _components", () => {
   it.each([
     ["a sibling route's _components", "../account/_components/Profile"],
     [
@@ -62,7 +62,7 @@ describe("lint: no reaching into another route's or component's _components", ()
   });
 });
 
-describe("lint: CSS modules only from the component's own folder", () => {
+describe("eslint: CSS modules only from the component's own folder", () => {
   it.each([
     ["another component's CSS module", "../Button/Button.module.css"],
     ["a CSS module by alias", "@/components/Button/Button.module.css"],
@@ -80,7 +80,7 @@ describe("lint: CSS modules only from the component's own folder", () => {
   });
 });
 
-describe("lint: shared components through their index.ts", () => {
+describe("eslint: shared components through their index.ts", () => {
   it.each([
     ["a file inside a shared component", "@/components/Button/Button"],
     ["a folder inside a shared component", "@/components/Button/effects"],
@@ -106,7 +106,7 @@ describe("lint: shared components through their index.ts", () => {
   });
 });
 
-describe("lint: component placement in the auth route handler", () => {
+describe("eslint: component placement in the auth route handler", () => {
   it("applies there too", async () => {
     expect(
       await restrictionsOnImporting(

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const REPO_ROOT = path.resolve(import.meta.dirname, "..");
+const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const APP = path.join("src", "app");
 
 // Next.js names these files itself, in src/app/.

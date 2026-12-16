@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   isInComponentsFolder,
   isRouteFile,
-} from "../lint-rules/componentLayout.mjs";
+} from "../utils/componentLayout.mjs";
 
 /**
  * Every component in src/ follows the component layout (see

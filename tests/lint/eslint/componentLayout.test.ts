@@ -17,7 +17,7 @@ async function layoutProblems(file: string, code = "export {};\n") {
 // A real component, which follows the layout.
 const BUTTON = "src/components/Button/Button.tsx";
 
-describe("lint: a component file is <Name>/<Name>.tsx", () => {
+describe("eslint: a component file is <Name>/<Name>.tsx", () => {
   it("rejects a file named differently from its folder", async () => {
     expect(await layoutProblems("src/components/Button/Extra.tsx")).toEqual([
       expect.stringMatching(/Button\/Button\.tsx/),
@@ -29,7 +29,7 @@ describe("lint: a component file is <Name>/<Name>.tsx", () => {
   });
 });
 
-describe("lint: a component folder sits in src/components/ or a _components/", () => {
+describe("eslint: a component folder sits in src/components/ or a _components/", () => {
   it.each([
     ["beside a route's files", "src/app/(app)/dashboard/Widget/Widget.tsx"],
     ["inside another component", "src/components/Button/Ripple/Ripple.tsx"],
@@ -49,7 +49,7 @@ describe("lint: a component folder sits in src/components/ or a _components/", (
   });
 });
 
-describe("lint: a component folder has an index.ts", () => {
+describe("eslint: a component folder has an index.ts", () => {
   it("rejects a component folder without one", async () => {
     expect(await layoutProblems("src/components/Missing/Missing.tsx")).toEqual([
       expect.stringMatching(/index\.ts/),
@@ -63,7 +63,7 @@ describe("lint: a component folder has an index.ts", () => {
   });
 });
 
-describe("lint: a component imports its CSS module by its own name", () => {
+describe("eslint: a component imports its CSS module by its own name", () => {
   it("rejects a CSS module named after something else", async () => {
     expect(
       await layoutProblems(
@@ -92,7 +92,7 @@ describe("lint: a component imports its CSS module by its own name", () => {
   });
 });
 
-describe("lint: Next.js route files keep their own names", () => {
+describe("eslint: Next.js route files keep their own names", () => {
   it.each([
     "page",
     "layout",
