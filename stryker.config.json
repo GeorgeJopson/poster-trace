@@ -10,5 +10,6 @@
     "break": 90.96
   },
   "mutate": ["{domain,application}/**/*.ts", "!**/*.d.ts"],
+  "ignorePatterns": [".claude", ".agents"],
   "incremental": true
 }
