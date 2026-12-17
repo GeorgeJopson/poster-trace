@@ -10,10 +10,11 @@ function getLocalConnectionString() {
   // `netlify dev` ignores NETLIFY_DB_URL, so drop it to match what the app sees.
   const env = { ...process.env };
   delete env.NETLIFY_DB_URL;
-  const output = execFileSync("netlify", ["database", "connect", "--json"], {
-    encoding: "utf8",
-    env,
-  });
+  const output = execFileSync(
+    "scripts/netlify.sh",
+    ["database", "connect", "--json"],
+    { encoding: "utf8", env },
+  );
   return JSON.parse(output).connection_string as string;
 }
 

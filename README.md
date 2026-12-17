@@ -127,11 +127,12 @@ Keep only local development values in it, never production secrets. Running
 `npm run test:e2e` in a checkout where you're also running `netlify dev` still
 resets that checkout's database, which the two share.
 
-`npm run test:e2e` gives a checkout that has no `.netlify/state.json` its own
-one, holding only the main checkout's `siteId`. Without it, the Netlify CLI
-searches the folders above for one, finds the main checkout's (worktrees live
-inside it, under `.claude/worktrees/`) and would reset the database of a
-`netlify dev` running there.
+In a worktree, run the Netlify CLI as `scripts/netlify.sh` instead of
+`netlify`, for example `scripts/netlify.sh dev`. The npm scripts already do.
+The CLI doesn't recognise git worktrees, so in one inside the main checkout,
+such as those Claude Code creates under `.claude/worktrees/`, plain `netlify`
+uses the main checkout's functions, migrations and database, and
+`netlify database reset` wipes it.
 
 ### Coverage and mutation testing
 

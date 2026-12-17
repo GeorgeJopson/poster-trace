@@ -34,7 +34,7 @@ export default defineConfig({
     // the shell take precedence over .env in both `netlify dev` and Next.js.
     command:
       `BETTER_AUTH_URL=${baseURL} POSTER_TRACE_URL=${baseURL} ` +
-      `netlify dev --port ${port} --target-port ${targetPort} ` +
+      `bash scripts/netlify.sh dev --port ${port} --target-port ${targetPort} ` +
       `--command "next dev --port ${targetPort}"`,
     url: baseURL,
     // Always start a fresh server: one already listening on this port could
