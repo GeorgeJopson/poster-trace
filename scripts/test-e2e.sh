@@ -10,17 +10,7 @@ set -euo pipefail
 # server behind it, instead of the fixed 3000 and 3001 in netlify.toml, so
 # this run never collides with, or reuses, another checkout's server.
 # playwright.config.ts reads them.
-read -r E2E_PORT E2E_TARGET_PORT < <(node -e '
-  const net = require("node:net");
-  const listen = () =>
-    new Promise((resolve) => {
-      const server = net.createServer().listen(0, () => resolve(server));
-    });
-  Promise.all([listen(), listen()]).then((servers) => {
-    console.log(servers.map((s) => s.address().port).join(" "));
-    servers.forEach((s) => s.close());
-  });
-')
+read -r E2E_PORT E2E_TARGET_PORT < <(node "$(dirname "$0")/free-ports.mjs" 2)
 export E2E_PORT E2E_TARGET_PORT
 
 npm run db:reset

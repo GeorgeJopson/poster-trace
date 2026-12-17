@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "bash scripts/netlify.sh dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -23,7 +23,7 @@
     "check": "npm run lint && npm run lint:css && npm run typecheck && npm run test:all",
     "test:mutation": "stryker run",
     "test:mutation:full": "stryker run --force",
-    "prepare": "husky"
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
@@ -70,7 +70,6 @@
     "drizzle-kit": "1.0.0-rc.4",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "husky": "^9.1.7",
     "jsqr": "1.4.0",
     "lint-staged": "^17.6.0",
     "new-component": "^6.0.0",

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# `git worktree add` checks out from the null commit. Set the new worktree up
+# straight away. Claude Code creates its worktrees this way too.
+if [[ "$1" == 0000000000000000000000000000000000000000 ]]; then
+  bash scripts/setup-checkout.sh ||
+    echo "post-checkout: setup failed; it will be retried before the first commit" >&2
+fi
+exit 0

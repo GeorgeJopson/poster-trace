@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Catches a checkout that hasn't been set up, e.g. one whose post-checkout
+# setup failed, instead of committing unchecked.
+bash scripts/setup-checkout.sh
+npx lint-staged
+npm run typecheck
+npm test

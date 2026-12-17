@@ -8,6 +8,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-In a new git worktree, run `npm ci` before anything else: until it has run, commits skip the pre-commit checks without warning. To run the app beside other checkouts, follow "Several checkouts at once" in README.md.
+Run the Netlify CLI through the npm scripts or `scripts/netlify.sh`, never as plain `netlify`: in a worktree, plain `netlify` uses the main checkout's database.
 
 Before finishing a change, run `npm run check`: ESLint, Stylelint, the typecheck and every test suite.

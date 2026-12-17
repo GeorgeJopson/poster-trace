@@ -41,7 +41,7 @@ A [Next.js](https://nextjs.org) app using Netlify Database (Postgres) through
 4. Start the dev server, which also starts a local database:
 
    ```bash
-   netlify dev
+   npm run dev
    ```
 
 5. In a second terminal, create the tables and (optionally) add sample data:
@@ -55,9 +55,9 @@ A [Next.js](https://nextjs.org) app using Netlify Database (Postgres) through
    seeded the database, log in as `test@example.com` with password
    `password123` to see the sample campaigns on `/dashboard`.
 
-`netlify dev` serves the app on port 3000 and runs Next.js on 3001 behind it
-(see `[dev]` in `netlify.toml`). Use `netlify dev`, not `npm run dev`: plain
-`next dev` has no database. Local data persists between runs; re-run
+`npm run dev` runs `netlify dev`, which serves the app on port 3000 and runs
+Next.js on 3001 behind it (see `[dev]` in `netlify.toml`). Don't run plain
+`next dev`: it has no database. Local data persists between runs; re-run
 `npm run db:migrate` after pulling new migrations.
 
 ## Project layout
@@ -149,44 +149,24 @@ in the same PR. The aim is 100% for `domain/` and `application/`.
 
 Separate checkouts, such as git worktrees, can run the tests and the app at
 the same time: each uses its own ports, its own Docker container and its own
-local database.
+local database. A new worktree sets itself up: the `post-checkout` hook in
+`.githooks/` copies the main checkout's `.env` and runs `npm ci` (see
+`scripts/setup-checkout.sh`). Keep only local development values in `.env`,
+never production secrets.
 
-A new worktree needs two things before anything else:
+In a worktree, `npm run dev` serves the app at its own address, such as
+`http://<worktree>.localhost:<port>`, and prints it. Open it there: Better
+Auth rejects any other origin. Google sign-in only works in the main
+checkout, on <http://localhost:3000>, the address registered with Google.
 
-- **Its own `.env`**, because gitignored files aren't shared. Claude Code
-  copies the main checkout's into worktrees it creates (see
-  `.worktreeinclude`); after a plain `git worktree add`, copy it yourself.
-  Keep only local development values in it, never production secrets.
-- **`npm ci`**, which also installs the git hooks into `.husky/_`. Until it
-  has run, commits in the worktree skip the pre-commit checks without
-  warning.
+Run the Netlify CLI through the npm scripts, or as `scripts/netlify.sh`, never
+as plain `netlify`: the CLI doesn't recognise git worktrees, so in one inside
+the main checkout, such as those Claude Code creates under
+`.claude/worktrees/`, it uses the main checkout's functions, migrations and
+database, and `netlify database reset` wipes it.
 
-In a worktree, run the Netlify CLI as `scripts/netlify.sh` instead of
-`netlify`. The npm scripts already do. The CLI doesn't recognise git
-worktrees, so in one inside the main checkout, such as those Claude Code
-creates under `.claude/worktrees/`, plain `netlify` uses the main checkout's
-functions, migrations and database, and `netlify database reset` wipes it.
-
-To run the app in more than one checkout, give each its own ports and its own
-hostname. For example, in one checkout:
-
-```bash
-BETTER_AUTH_URL=http://a.localhost:4100 POSTER_TRACE_URL=http://a.localhost:4100 \
-  scripts/netlify.sh dev --port 4100 --target-port 4101 --command "next dev --port 4101"
-```
-
-then open <http://a.localhost:4100>. In the next, use `b.localhost` and ports
-4200 and 4201, and so on. Without the flags, every checkout tries to use 3000
-and 3001. Any name ending in `.localhost` points at your own machine.
-Browsers share cookies between ports, so two apps both on `localhost` keep
-replacing each other's session cookie, and logging in to one logs you out of
-the other. Open each app at exactly its `BETTER_AUTH_URL`, because Better
-Auth rejects requests from any other origin. Google sign-in only works on
-<http://localhost:3000>, the address registered with Google.
-
-`npm run test:e2e` picks its own free ports and needs none of this. Running it
-in a checkout where you're also running `netlify dev` still resets that
-checkout's database, which the two share.
+`npm run test:e2e` resets the checkout's database, which it shares with that
+checkout's `npm run dev`.
 
 ## Local database
 
