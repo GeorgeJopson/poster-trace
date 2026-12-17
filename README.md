@@ -93,9 +93,11 @@ npm run test:e2e         # end-to-end tests with Playwright
 npm run test:all         # all of the above, stopping at the first failure
 ```
 
-`npm run test:db` starts a Postgres container in Docker on port 54329, applies
-every migration from the baseline up, runs the tests and removes the
-container, even if they fail. To use another database instead, set
+`npm run test:db` starts a Postgres container in Docker on a port Docker
+picks, applies every migration from the baseline up, runs the tests and
+removes the container, even if they fail. Each run gets its own container, so
+several checkouts, such as git worktrees, can run it at once. To use another
+database instead, set
 `TEST_DATABASE_URL` (it must be on localhost, and its schema is dropped and
 recreated):
 
@@ -103,9 +105,14 @@ recreated):
 TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/test npm run test:db
 ```
 
-`npm run test:e2e` resets the local development database (`npm run db:reset`),
-which deletes its data, then runs the tests. They reuse the `netlify dev`
-server on port 3000 if one is running, or start their own:
+`npm run test:e2e` resets this checkout's local database
+(`npm run db:reset`), which deletes its data, then starts its own `netlify dev`
+on ports that are free for that run and runs the tests. Stop this checkout's
+`netlify dev` first: both would share its local database. Other checkouts can
+run the tests at the same time (see
+[Several checkouts at once](#several-checkouts-at-once)).
+`npx playwright test` on its own uses ports 3000 and 3001 instead, reusing a
+server already running there.
 
 ```bash
 npx playwright install chromium   # once
@@ -138,6 +145,40 @@ since the last run; `npm run test:mutation:full` re-tests everything.
 CI runs both and fails the build below either threshold. The thresholds are
 set at today's scores so they can't regress. When you close a gap, raise them
 in the same PR. The aim is 100% for `domain/` and `application/`.
+
+## Several checkouts at once
+
+Git worktrees can run the app and every test at the same time as each other
+and the main checkout, as long as they're **outside** the main checkout, e.g.
+in `../poster-trace-worktrees/<name>`. The Netlify CLI takes the nearest
+folder above with a `.git` directory as the project root, so in a worktree
+inside the main checkout it would use the main checkout's database, and
+`npm run test:e2e` would wipe it.
+
+Claude Code creates its worktrees there: the `WorktreeCreate` hook in
+`.claude/settings.json` runs `scripts/worktree-create.sh` instead of creating
+them in `.claude/worktrees/`. The hook branches from the current checkout's
+`HEAD` onto `worktree-<name>`. When Claude Code removes a worktree,
+`scripts/worktree-remove.sh` keeps it if it has uncommitted changes or
+untracked files, and keeps its branch if that has unmerged commits.
+
+To create one yourself:
+
+```bash
+git worktree add -b <branch> ../poster-trace-worktrees/<name>
+../poster-trace-worktrees/<name>/scripts/setup-worktree.sh
+```
+
+`scripts/setup-worktree.sh` copies the main checkout's `.env`, links the
+worktree to the same Netlify project (only its `siteId`, which local Blobs
+need) and runs `npm ci`. Keep only local development values in `.env`, never
+production secrets.
+
+Each worktree has its own local database and Blobs, separate from the main
+checkout's. `npm run test:db` uses its own Docker container and
+`npm run test:e2e` its own ports, so `npm run check` can run in several
+worktrees at once. A worktree's `netlify dev` still uses ports 3000 and 3001
+unless you pass others, so run it in one checkout at a time.
 
 ## Local database
 

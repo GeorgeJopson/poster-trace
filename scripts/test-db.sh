@@ -10,15 +10,15 @@ if [[ -n "${TEST_DATABASE_URL:-}" ]]; then
   exec npx vitest run --project db "$@"
 fi
 
-container=poster-trace-test-db
-port=54329
-
-# Clear out a container left behind by an interrupted run.
-docker rm -f "$container" >/dev/null 2>&1 || true
+# Each run gets its own container and a port Docker picks, so several
+# checkouts (e.g. git worktrees) can run this at the same time. The container
+# runs with --rm, and the trap removes it however the script exits.
+container="poster-trace-test-db-$$-$RANDOM"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 
 docker run -d --rm --name "$container" -e POSTGRES_PASSWORD=postgres \
-  -p "$port:5432" postgres:17-alpine >/dev/null
+  -p 127.0.0.1::5432 postgres:17-alpine >/dev/null
+port="$(docker port "$container" 5432/tcp | head -n 1 | sed 's/.*://')"
 
 # The server restarts once during first-time init, so check over TCP, which
 # only succeeds once the final server is up.

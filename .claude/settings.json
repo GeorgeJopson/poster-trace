@@ -19,5 +19,28 @@
   "disableWorkflows": true,
   "disableBundledSkills": true,
   "disableArtifact": true,
-  "feedbackDrafts": "off"
+  "feedbackDrafts": "off",
+  "hooks": {
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/worktree-create.sh\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/worktree-remove.sh\""
+          }
+        ]
+      }
+    ]
+  }
 }
