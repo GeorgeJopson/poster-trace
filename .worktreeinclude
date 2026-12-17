@@ -1,3 +1,0 @@
-# Gitignored files that Claude Code copies into each new worktree it creates.
-# Same syntax as .gitignore.
-.env

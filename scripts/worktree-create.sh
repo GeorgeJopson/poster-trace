@@ -23,15 +23,11 @@ fi
 main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 dir="$(dirname "$main")/$(basename "$main")-worktrees/$name"
 
-# Branch from this checkout's HEAD, like Claude Code's own worktrees.
+# Branch from the HEAD of the checkout Claude Code runs in.
 git worktree add -b "worktree-$name" "$dir" HEAD >&2
 
 # The hook replaces Claude Code's worktree creation, so .worktreeinclude
-# isn't applied: copy .env here instead, and install dependencies so the
-# agent can run the npm scripts straight away.
-if [[ -f "$main/.env" ]]; then
-  cp "$main/.env" "$dir/.env"
-fi
-(cd "$dir" && npm ci --prefer-offline --no-audit --no-fund) >&2
+# isn't applied: the setup script copies .env instead.
+bash "$dir/scripts/setup-worktree.sh" "$dir" >&2
 
 echo "$dir"
