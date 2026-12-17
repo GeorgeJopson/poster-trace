@@ -38,16 +38,16 @@ A [Next.js](https://nextjs.org) app using Netlify Database (Postgres) through
    URI. Don't set `NETLIFY_DB_URL`: `netlify dev` provides it. See
    [Email](#email) for `RESEND_KEY` and `EMAIL_FROM`.
 
-4. Start the dev server, which also starts a local database:
+4. Start the dev server, which also starts a local database and applies the
+   migrations to it:
 
    ```bash
    npm run dev
    ```
 
-5. In a second terminal, create the tables and (optionally) add sample data:
+5. Optionally, in a second terminal, add sample data:
 
    ```bash
-   npm run db:migrate
    npm run seed
    ```
 
@@ -57,8 +57,8 @@ A [Next.js](https://nextjs.org) app using Netlify Database (Postgres) through
 
 `npm run dev` runs `netlify dev`, which serves the app on port 3000 and runs
 Next.js on 3001 behind it (see `[dev]` in `netlify.toml`). Don't run plain
-`next dev`: it has no database. Local data persists between runs; re-run
-`npm run db:migrate` after pulling new migrations.
+`next dev`: it has no database. Local data persists between runs, and each
+run applies any new migrations.
 
 ## Project layout
 
@@ -155,7 +155,8 @@ local database. A new worktree sets itself up: the `post-checkout` hook in
 never production secrets.
 
 In a worktree, `npm run dev` serves the app at its own address, such as
-`http://<worktree>.localhost:<port>`, and prints it. Open it there: Better
+`http://<worktree>.localhost:<port>`, and prints it. The address stays the
+same between runs unless its ports are taken. Open it there: Better
 Auth rejects any other origin. Google sign-in only works in the main
 checkout, on <http://localhost:3000>, the address registered with Google.
 
