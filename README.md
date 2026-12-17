@@ -120,10 +120,12 @@ of the password reset email.
 
 Separate checkouts, such as git worktrees, can run `npm run test:all` at the
 same time: each uses its own ports, its own Docker container and its own
-local database. A worktree needs its own `.env` (copy the main checkout's),
-because gitignored files aren't shared. Running `npm run test:e2e` in a
-checkout where you're also running `netlify dev` still resets that
-checkout's database, which the two share.
+local database. A worktree needs its own `.env`, because gitignored files
+aren't shared. Claude Code copies the main checkout's into worktrees it creates
+(see `.worktreeinclude`); after a plain `git worktree add`, copy it yourself.
+Keep only local development values in it, never production secrets. Running
+`npm run test:e2e` in a checkout where you're also running `netlify dev` still
+resets that checkout's database, which the two share.
 
 `npm run test:e2e` gives a checkout that has no `.netlify/state.json` its own
 one, holding only the main checkout's `siteId`. Without it, the Netlify CLI
