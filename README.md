@@ -119,20 +119,7 @@ They sign up their own users, and don't cover Google sign-in or the content
 of the password reset email.
 
 Separate checkouts, such as git worktrees, can run `npm run test:all` at the
-same time: each uses its own ports, its own Docker container and its own
-local database. A worktree needs its own `.env`, because gitignored files
-aren't shared. Claude Code copies the main checkout's into worktrees it creates
-(see `.worktreeinclude`); after a plain `git worktree add`, copy it yourself.
-Keep only local development values in it, never production secrets. Running
-`npm run test:e2e` in a checkout where you're also running `netlify dev` still
-resets that checkout's database, which the two share.
-
-In a worktree, run the Netlify CLI as `scripts/netlify.sh` instead of
-`netlify`, for example `scripts/netlify.sh dev`. The npm scripts already do.
-The CLI doesn't recognise git worktrees, so in one inside the main checkout,
-such as those Claude Code creates under `.claude/worktrees/`, plain `netlify`
-uses the main checkout's functions, migrations and database, and
-`netlify database reset` wipes it.
+same time. See [Several checkouts at once](#several-checkouts-at-once).
 
 ### Coverage and mutation testing
 
@@ -157,6 +144,49 @@ since the last run; `npm run test:mutation:full` re-tests everything.
 CI runs both and fails the build below either threshold. The thresholds are
 set at today's scores so they can't regress. When you close a gap, raise them
 in the same PR. The aim is 100% for `domain/` and `application/`.
+
+## Several checkouts at once
+
+Separate checkouts, such as git worktrees, can run the tests and the app at
+the same time: each uses its own ports, its own Docker container and its own
+local database.
+
+A new worktree needs two things before anything else:
+
+- **Its own `.env`**, because gitignored files aren't shared. Claude Code
+  copies the main checkout's into worktrees it creates (see
+  `.worktreeinclude`); after a plain `git worktree add`, copy it yourself.
+  Keep only local development values in it, never production secrets.
+- **`npm ci`**, which also installs the git hooks into `.husky/_`. Until it
+  has run, commits in the worktree skip the pre-commit checks without
+  warning.
+
+In a worktree, run the Netlify CLI as `scripts/netlify.sh` instead of
+`netlify`. The npm scripts already do. The CLI doesn't recognise git
+worktrees, so in one inside the main checkout, such as those Claude Code
+creates under `.claude/worktrees/`, plain `netlify` uses the main checkout's
+functions, migrations and database, and `netlify database reset` wipes it.
+
+To run the app in more than one checkout, give each its own ports and its own
+hostname. For example, in one checkout:
+
+```bash
+BETTER_AUTH_URL=http://a.localhost:4100 POSTER_TRACE_URL=http://a.localhost:4100 \
+  scripts/netlify.sh dev --port 4100 --target-port 4101 --command "next dev --port 4101"
+```
+
+then open <http://a.localhost:4100>. In the next, use `b.localhost` and ports
+4200 and 4201, and so on. Without the flags, every checkout tries to use 3000
+and 3001. Any name ending in `.localhost` points at your own machine.
+Browsers share cookies between ports, so two apps both on `localhost` keep
+replacing each other's session cookie, and logging in to one logs you out of
+the other. Open each app at exactly its `BETTER_AUTH_URL`, because Better
+Auth rejects requests from any other origin. Google sign-in only works on
+<http://localhost:3000>, the address registered with Google.
+
+`npm run test:e2e` picks its own free ports and needs none of this. Running it
+in a checkout where you're also running `netlify dev` still resets that
+checkout's database, which the two share.
 
 ## Local database
 
