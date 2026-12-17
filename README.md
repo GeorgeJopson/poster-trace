@@ -93,9 +93,11 @@ npm run test:e2e         # end-to-end tests with Playwright
 npm run test:all         # all of the above, stopping at the first failure
 ```
 
-`npm run test:db` starts a Postgres container in Docker on port 54329, applies
-every migration from the baseline up, runs the tests and removes the
-container, even if they fail. To use another database instead, set
+`npm run test:db` starts a Postgres container in Docker on a port Docker
+picks, applies every migration from the baseline up, runs the tests and
+removes the container, even if they fail. Each run gets its own container, so
+several checkouts, such as git worktrees, can run it at once. To use another
+database instead, set
 `TEST_DATABASE_URL` (it must be on localhost, and its schema is dropped and
 recreated):
 
