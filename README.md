@@ -93,6 +93,9 @@ npm run test:e2e         # end-to-end tests with Playwright
 npm run test:all         # all of the above, stopping at the first failure
 ```
 
+`npm run check:quick` runs ESLint, Stylelint, the typecheck and `npm test`.
+`npm run check` runs those, then `npm run test:db` and `npm run test:e2e`.
+
 `npm run test:db` starts a Postgres container in Docker on port 54329, applies
 every migration from the baseline up, runs the tests and removes the
 container, even if they fail. To use another database instead, set
@@ -138,6 +141,19 @@ since the last run; `npm run test:mutation:full` re-tests everything.
 CI runs both and fails the build below either threshold. The thresholds are
 set at today's scores so they can't regress. When you close a gap, raise them
 in the same PR. The aim is 100% for `domain/` and `application/`.
+
+## Worktrees
+
+Claude Code's worktrees, in `.claude/worktrees/`, are for light parallel work:
+a change or an investigation, checked with `npm run check:quick`. They need no
+`npm install`, because Node finds the main checkout's `node_modules`, and
+`.worktreeinclude` copies `.env` into them.
+
+They can't run anything that needs a server, a database or Docker. Nested in
+the main checkout, the Netlify CLI would use its local database, so
+`npm run db:migrate`, `db:reset`, `seed`, `test:db`, `test:coverage` and
+`test:e2e` fail in a worktree, and `netlify dev` shouldn't be run there. See
+[ADR-0024](docs/adr/0024-worktrees-run-only-the-quick-checks.md).
 
 ## Local database
 

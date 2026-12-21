@@ -1,7 +1,12 @@
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 const eslint = new ESLint();
+
+// The first lint loads the config, which takes several seconds when other
+// test runs share the machine (parallel pre-commits), so the first test
+// would time out. Load it here, with time to spare.
+beforeAll(() => eslint.lintText("", { filePath: "src/warmUp.ts" }), 30_000);
 
 /**
  * The import restriction messages for `code`, linted with the repo's config as

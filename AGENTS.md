@@ -8,4 +8,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-Before finishing a change, run `npm run check`: ESLint, Stylelint, the typecheck and every test suite.
+In the main checkout, run `npm run check` before finishing a change.
+
+## Worktrees
+
+In a worktree (`.claude/worktrees/<name>`), run `npm run check:quick` instead (ADR-0024). Don't run `netlify dev` in one: it would use the main checkout's database.
+
+- Commit on the `worktree-<name>` branch and stop.
+- After changing `package.json` or `package-lock.json`, run `npm ci` in the worktree.
+- Stashes are shared across worktrees: keep work in commits.
+
+**Launching a worktree agent:** commit first, since the worktree starts from your committed `HEAD`. Afterwards, merge or reject its branch, remove the worktree and delete the branch, then run `npm run check` before pushing.

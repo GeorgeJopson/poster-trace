@@ -19,5 +19,8 @@
   "disableWorkflows": true,
   "disableBundledSkills": true,
   "disableArtifact": true,
-  "feedbackDrafts": "off"
+  "feedbackDrafts": "off",
+  "worktree": {
+    "baseRef": "head"
+  }
 }

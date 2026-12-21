@@ -283,6 +283,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Claude Code's worktrees, each a copy of the repo with its own checks.
+    ".claude/worktrees/**",
     // Playwright output.
     "test-results/**",
     "playwright-report/**",
