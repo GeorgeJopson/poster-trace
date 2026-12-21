@@ -29,5 +29,9 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // `netlify dev` removes its `dbConnectionString` from .netlify/state.json
+    // only on a graceful shutdown. Left behind, `netlify database reset`
+    // tries that address before this checkout's database (#167).
+    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
   },
 });

@@ -12,7 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bash scripts/forbid-in-worktree.sh && netlify database migrations apply",
     "seed": "bash scripts/forbid-in-worktree.sh && tsx scripts/seed.ts",
-    "db:reset": "bash scripts/forbid-in-worktree.sh && netlify database reset && netlify database migrations apply",
+    "db:reset": "bash scripts/forbid-in-worktree.sh && env -u NETLIFY_DB_URL netlify database reset && env -u NETLIFY_DB_URL netlify database migrations apply",
     "prettier": "prettier --write .",
     "email:dev": "email dev --dir infrastructure/email/templates",
     "test:e2e": "bash scripts/forbid-in-worktree.sh && npm run db:reset && playwright test",
