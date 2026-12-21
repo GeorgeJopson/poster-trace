@@ -8,14 +8,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-In the main checkout, run `npm run check` before finishing a change. In a worktree, run `npm run check:quick` and follow the worktree procedure.
+In the main checkout, run `npm run check` before finishing a change.
 
 ## Worktrees
 
-Worktrees (`.claude/worktrees/<name>`) run only the quick checks (ADR-0024). Don't run `netlify dev` in one: it would use the main checkout's database.
+In a worktree (`.claude/worktrees/<name>`), run `npm run check:quick` instead (ADR-0024). Don't run `netlify dev` in one: it would use the main checkout's database.
 
-- **Base:** a worktree starts from the launching session's committed `HEAD` (`worktree.baseRef` in `.claude/settings.json`), so commit before launching an agent that needs your changes.
-- **Change:** commit on the `worktree-<name>` branch and stop. Claude Code removes only clean worktrees right away, so the launching session merges or rejects the branch, then runs `git worktree remove` and deletes the branch (`git branch -d`, or `-D` if rejected). After a merge, it runs `npm run check` in the main checkout before pushing.
-- **Investigation:** report back without committing; the worktree is discarded.
-- **Dependencies:** after changing `package.json` or `package-lock.json`, run `npm ci` in the worktree.
-- **Stashes** are shared across worktrees: keep work in commits.
+- Commit on the `worktree-<name>` branch and stop.
+- After changing `package.json` or `package-lock.json`, run `npm ci` in the worktree.
+- Stashes are shared across worktrees: keep work in commits.
+
+**Launching a worktree agent:** commit first, since the worktree starts from your committed `HEAD`. Afterwards, merge or reject its branch, remove the worktree and delete the branch, then run `npm run check` before pushing.
