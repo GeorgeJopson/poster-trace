@@ -12,7 +12,7 @@ In the main checkout, run `npm run check` before finishing a change. In a worktr
 
 ## Worktrees
 
-Worktrees (`.claude/worktrees/<name>`) run only the quick checks (ADR 0024). In one, `netlify dev` would use the main checkout's database, so leave it to the main checkout; the database and Docker scripts refuse to run.
+Worktrees (`.claude/worktrees/<name>`) run only the quick checks (ADR-0024). Don't run `netlify dev` in one: it would use the main checkout's database.
 
 - **Change:** commit on the `worktree-<name>` branch and stop. The launching session merges or rejects the branch, deletes it with `git branch -d`, and after a merge runs `npm run check` in the main checkout before pushing.
 - **Investigation:** report back without committing; the worktree is discarded.

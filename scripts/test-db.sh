@@ -4,6 +4,7 @@
 # so npm run test:coverage uses it to add the unit tests and coverage.
 # Usage: npm run test:db [-- <vitest args>]
 # If TEST_DATABASE_URL is already set, uses that database instead of Docker.
+# Refuses to run in a git worktree (ADR-0024).
 set -euo pipefail
 
 bash "$(dirname "$0")/forbid-in-worktree.sh"
