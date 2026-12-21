@@ -14,8 +14,8 @@ In the main checkout, run `npm run check` before finishing a change. In a worktr
 
 Worktrees (`.claude/worktrees/<name>`) run only the quick checks (ADR-0024). Don't run `netlify dev` in one: it would use the main checkout's database.
 
-- **Base:** a worktree starts from `main`, not the launching session's branch. To build on that branch's unmerged work, the agent first runs `git merge --ff-only <branch>`.
-- **Change:** commit on the `worktree-<name>` branch and stop. Claude Code keeps a worktree that has commits, so the launching session merges or rejects the branch, then runs `git worktree remove` and deletes the branch (`git branch -d`, or `-D` if rejected). After a merge, it runs `npm run check` in the main checkout before pushing.
+- **Base:** a worktree starts from the launching session's committed `HEAD` (`worktree.baseRef` in `.claude/settings.json`), so commit before launching an agent that needs your changes.
+- **Change:** commit on the `worktree-<name>` branch and stop. Claude Code removes only clean worktrees right away, so the launching session merges or rejects the branch, then runs `git worktree remove` and deletes the branch (`git branch -d`, or `-D` if rejected). After a merge, it runs `npm run check` in the main checkout before pushing.
 - **Investigation:** report back without committing; the worktree is discarded.
 - **Dependencies:** after changing `package.json` or `package-lock.json`, run `npm ci` in the worktree.
 - **Stashes** are shared across worktrees: keep work in commits.
