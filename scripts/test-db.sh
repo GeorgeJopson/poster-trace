@@ -6,6 +6,8 @@
 # If TEST_DATABASE_URL is already set, uses that database instead of Docker.
 set -euo pipefail
 
+bash "$(dirname "$0")/forbid-in-worktree.sh"
+
 if [[ -n "${TEST_DATABASE_URL:-}" ]]; then
   exec npx vitest run --project db "$@"
 fi
@@ -29,5 +31,5 @@ for _ in $(seq 1 60); do
   sleep 0.5
 done
 
-TEST_DATABASE_URL="postgres://postgres:postgres@localhost:$port/postgres" \
+TEST_DATABASE_URL="postgres://postgres:postgres@127.0.0.1:$port/postgres" \
   npx vitest run --project db "$@"
