@@ -2,7 +2,7 @@
 
 Git worktrees are for light parallel work. An agent makes a change or investigates something, then runs the lint, the typecheck and the unit tests (`npm run check:quick`). It doesn't run anything that needs a server, a database or Docker: `netlify dev`, `seed`, the `db:*` scripts, `test:db` or `test:e2e`. Those run in an isolated environment instead (#165).
 
-Worktrees are Claude Code's own, nested in `.claude/worktrees/`. They need no install, because Node finds the main checkout's `node_modules` in a parent folder. Claude Code removes them itself, and `.worktreeinclude` copies `.env` into them. Nesting is also why the server and database commands are off limits: the Netlify CLI looks for the project root in the folders above a worktree, so in one nested in the main checkout it would use, and `db:reset` would wipe, the main checkout's local database. The npm scripts that touch a database fail fast in a worktree.
+Worktrees are Claude Code's own, nested in `.claude/worktrees/`. They need no install, because Node finds the main checkout's `node_modules` in a parent folder. Claude Code removes a clean one itself, but keeps one with commits for the launching session to merge or reject and then remove. A worktree starts from `main`, not the launching session's branch. `.worktreeinclude` copies `.env` into each worktree. Nesting is also why the server and database commands are off limits: the Netlify CLI looks for the project root in the folders above a worktree, so in one nested in the main checkout it would use, and `db:reset` would wipe, the main checkout's local database. The npm scripts that touch a database fail fast in a worktree.
 
 ## Considered Options
 
